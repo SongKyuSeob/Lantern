@@ -291,6 +291,22 @@
         }
       }
     },
+    "매일": {
+      "localizations": {
+        "en": {
+          "stringUnit": {
+            "state": "translated",
+            "value": "Every Day"
+          }
+        },
+        "ko": {
+          "stringUnit": {
+            "state": "translated",
+            "value": "매일"
+          }
+        }
+      }
+    },
     "에이전트가 끝날 때까지": {
       "localizations": {
         "en": {
@@ -323,6 +339,22 @@
         }
       }
     },
+    "주말": {
+      "localizations": {
+        "en": {
+          "stringUnit": {
+            "state": "translated",
+            "value": "Weekends"
+          }
+        },
+        "ko": {
+          "stringUnit": {
+            "state": "translated",
+            "value": "주말"
+          }
+        }
+      }
+    },
     "지운 일": {
       "localizations": {
         "en": {
@@ -335,6 +367,22 @@
           "stringUnit": {
             "state": "translated",
             "value": "지운 일"
+          }
+        }
+      }
+    },
+    "평일": {
+      "localizations": {
+        "en": {
+          "stringUnit": {
+            "state": "translated",
+            "value": "Weekdays"
+          }
+        },
+        "ko": {
+          "stringUnit": {
+            "state": "translated",
+            "value": "평일"
           }
         }
       }
