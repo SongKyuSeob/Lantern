@@ -1,5 +1,6 @@
 import Foundation
 import LanternKit
+import SwiftData
 import Testing
 
 private let calendar: Calendar = {
@@ -78,6 +79,20 @@ struct RoutineTests {
         progress = store.routineProgress(on: thursday, calendar: calendar)
         #expect(progress.current == nil)
         #expect(progress.isComplete)
+    }
+
+    @Test("화면용 진행: 받은 체크 중 그날 것만, 지운 루틴·다른 요일은 뺀다") func progressFromQuery() throws {
+        let store = try makeStore()
+        let water = try #require(store.addRoutine("물"))
+        let diary = try #require(store.addRoutine("일기"))
+        store.addRoutine("주말", weekdays: .weekend)
+        store.setRoutineChecked(water, true, now: day(12, 2, hour: 9), calendar: calendar)  // 어제
+        store.setRoutineChecked(diary, true, now: thursday, calendar: calendar)
+        let checks = try store.context.fetch(FetchDescriptor<RoutineCheck>())
+        let progress = RoutineProgress(routines: store.routines(), checks: checks, on: thursday, calendar: calendar)
+        #expect(progress.routines.map(\.title) == ["물", "일기"])
+        #expect(progress.doneIDs == [diary.id])
+        #expect(progress.current?.title == "물")
     }
 
     @Test("지운 루틴은 목록·진행에서 빠지지만 체크 기록은 남는다") func archive() throws {

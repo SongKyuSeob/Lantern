@@ -69,6 +69,13 @@ public struct RoutineWeekdays: OptionSet, Hashable, Sendable {
     /// 고르기 목록에 보여 줄 순서: 월요일부터 (weekday 번호)
     public static let mondayFirst = [2, 3, 4, 5, 6, 7, 1]
 
+    /// 요일 전체 이름, 일요일부터: "일요일"…"토요일" / "Sunday"…"Saturday" (시스템 이름)
+    public static func fullSymbols(_ language: AppLanguage = Localization.language) -> [String] {
+        var calendar = Calendar(identifier: .gregorian)
+        calendar.locale = Localization.locale(for: language)
+        return calendar.weekdaySymbols
+    }
+
     public func includes(_ date: Date, calendar: Calendar = .current) -> Bool {
         contains(RoutineWeekdays(weekday: calendar.component(.weekday, from: date)))
     }
@@ -113,6 +120,14 @@ public struct RoutineProgress: Equatable {
 
     public static func == (lhs: RoutineProgress, rhs: RoutineProgress) -> Bool {
         lhs.routines.map(\.id) == rhs.routines.map(\.id) && lhs.doneIDs == rhs.doneIDs
+    }
+
+    /// 화면에서 `@Query`로 받은 루틴·체크로 그날 진행을 만든다. `routines`는 목록 순서대로 넘긴다
+    public init(routines: [Routine], checks: [RoutineCheck], on date: Date, calendar: Calendar = .current) {
+        self.init(
+            routines: routines.filter { $0.archivedAt == nil && $0.repeatDays.includes(date, calendar: calendar) },
+            doneIDs: Set(checks.filter { calendar.isDate($0.day, inSameDayAs: date) }.map(\.routineID))
+        )
     }
 }
 
