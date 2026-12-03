@@ -442,6 +442,8 @@ private struct GeneralSection: View {
     @AppStorage(Localization.preferenceKey) private var language: LanguagePreference = .system
     @AppStorage(PanelAppearance.opacityKey) private var passiveOpacity = 1.0
     @AppStorage(PanelSize.key) private var panelSize: PanelSize = .standard
+    @AppStorage(PassiveSections.showsTodosKey) private var showsTodos = true
+    @AppStorage(PassiveSections.todoCountKey) private var todoCount = PassiveSections.defaultTodoCount
 
     var body: some View {
         Section {
@@ -513,6 +515,28 @@ private struct GeneralSection: View {
             .pickerStyle(.segmented)
         } header: {
             Text(String(localized: "창 모습"))
+        }
+        Section {
+            LabeledContent(String(localized: "깨어 있기")) {
+                Text(String(localized: "항상 보여요"))
+                    .foregroundStyle(.secondary)
+            }
+            Toggle(String(localized: "할 일"), isOn: $showsTodos)
+            Picker(String(localized: "보일 개수"), selection: Binding(
+                get: { PassiveSections.clampedTodoCount(todoCount) },
+                set: { todoCount = $0 }
+            )) {
+                ForEach(PassiveSections.todoCountRange, id: \.self) { count in
+                    Text(String(localized: "\(count)개")).tag(count)
+                }
+            }
+            .disabled(!showsTodos)
+        } header: {
+            Text(String(localized: "평소 창에 보일 것"))
+        } footer: {
+            Text(String(localized: "나머지 할 일은 개수만 보여요. 펼친 창에는 늘 전부 보여요."))
+                .font(.callout)
+                .foregroundStyle(.secondary)
         }
     }
 }

@@ -437,15 +437,16 @@ private struct TodoRow: View {
 
 // MARK: - 평소 창
 
-/// 평소 창에 보이는 할 일: 위에서 세 개(임박한 것 먼저), 더 있으면 "⋯ n more". 없으면 아무것도 그리지 않는다
+/// 평소 창에 보이는 할 일: 고른 개수만큼(임박한 것 먼저), 더 있으면 "⋯ n more". 없으면 아무것도 그리지 않는다
 struct PassiveTodoList: View {
     @Query(
         filter: TodoItem.openPredicate,
         sort: [SortDescriptor(\TodoItem.order), SortDescriptor(\TodoItem.createdAt)]
     ) private var openItems: [TodoItem]
     @AppStorage(TodoDue.soonDaysKey) private var soonDays = TodoDue.defaultSoonDays
+    @AppStorage(PassiveSections.todoCountKey) private var storedCount = PassiveSections.defaultTodoCount
 
-    static let visibleCount = 3
+    private var visibleCount: Int { PassiveSections.clampedTodoCount(storedCount) }
 
     var body: some View {
         if !openItems.isEmpty {
@@ -461,7 +462,7 @@ struct PassiveTodoList: View {
         let items = arranged.soon + arranged.rest
         return VStack(alignment: .leading, spacing: 6.scaled) {
             Rectangle().fill(Theme.divider).frame(height: 1.scaled)
-            ForEach(items.prefix(Self.visibleCount)) { item in
+            ForEach(items.prefix(visibleCount)) { item in
                 HStack(spacing: 7.scaled) {
                     Circle()
                         .strokeBorder(Theme.ink.opacity(0.5), lineWidth: 1.1)
@@ -481,14 +482,14 @@ struct PassiveTodoList: View {
                     }
                 }
             }
-            if openItems.count > Self.visibleCount {
+            if openItems.count > visibleCount {
                 // 할 일 줄과 같은 자리에 맞춰, 동그라미 대신 흐린 ⋯를 둔다
                 HStack(spacing: 7.scaled) {
                     Image(systemName: "ellipsis")
                         .font(.system(size: 8.scaled, weight: .bold))
                         .foregroundStyle(Theme.ink.opacity(0.4))
                         .frame(width: 9.scaled)
-                    Text("\(openItems.count - Self.visibleCount) more")
+                    Text("\(openItems.count - visibleCount) more")
                         .font(.system(size: 11.scaled))
                         .foregroundStyle(Theme.ink.opacity(0.45))
                 }
@@ -500,9 +501,10 @@ struct PassiveTodoList: View {
 /// 접힌 바 오른쪽의 "할 일 3"
 struct CollapsedTodoCount: View {
     @Query(filter: TodoItem.openPredicate) private var openItems: [TodoItem]
+    @AppStorage(PassiveSections.showsTodosKey) private var showsTodos = true
 
     var body: some View {
-        if !openItems.isEmpty {
+        if showsTodos, !openItems.isEmpty {
             Text(String(localized: "할 일 \(openItems.count)"))
                 .font(.system(size: 11.5.scaled, weight: .medium))
                 .foregroundStyle(Theme.ink.opacity(0.6))

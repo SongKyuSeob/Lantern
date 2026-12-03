@@ -451,6 +451,7 @@ private struct PassiveSummary: View {
     let power: PowerStateMonitor
     let agents: AgentStatusText
     let updates: UpdateController
+    @AppStorage(PassiveSections.showsTodosKey) private var showsTodos = true
 
     var body: some View {
         VStack(alignment: .leading, spacing: 8.scaled) {
@@ -490,7 +491,9 @@ private struct PassiveSummary: View {
                     updateNote
                 }
             }
-            PassiveTodoList()
+            if showsTodos {
+                PassiveTodoList()
+            }
         }
         .shadow(color: Theme.textShadow, radius: 1.5, y: 1)
         .padding(.horizontal, 12.scaled)
