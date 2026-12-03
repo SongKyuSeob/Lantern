@@ -458,6 +458,9 @@ struct RoutineSettingsForm: View {
     private var routines: [Routine]
     @State private var selection: UUID?
     @State private var weekdayEditingID: UUID?
+    /// 이름을 고치고 있는 루틴. 줄을 더블클릭하거나 +로 새로 넣으면 이름 칸이 열린다
+    @State private var editingID: UUID?
+    @FocusState private var focusedID: UUID?
     @AppStorage(RoutineDay.startHourKey) private var startHour = 0
 
     var body: some View {
@@ -478,10 +481,25 @@ struct RoutineSettingsForm: View {
                 } else {
                     List(selection: $selection) {
                         ForEach(routines) { routine in
-                            RoutineSettingsRow(routine: routine, store: store, weekdayEditingID: $weekdayEditingID)
-                                .tag(routine.id)
+                            RoutineSettingsRow(
+                                routine: routine, store: store, weekdayEditingID: $weekdayEditingID,
+                                isEditing: editingID == routine.id, focusedID: $focusedID
+                            ) {
+                                if editingID == routine.id { editingID = nil }
+                            }
+                            .tag(routine.id)
                         }
                         .onMove(perform: move)
+                    }
+                    // 목록은 클릭을 줄 고르기에 쓰므로, 이름 고치기는 줄 더블클릭(목록의 기본 동작)과 오른쪽 클릭으로 연다
+                    .contextMenu(forSelectionType: UUID.self) { ids in
+                        if let id = ids.first, let routine = routines.first(where: { $0.id == id }) {
+                            Button(String(localized: "이름 바꾸기")) { startEditing(id) }
+                            Divider()
+                            Button(String(localized: "지우기")) { store.archiveRoutine(routine) }
+                        }
+                    } primaryAction: { ids in
+                        if let id = ids.first { startEditing(id) }
                     }
                     .listStyle(.plain)
                     .scrollContentBackground(.hidden)
@@ -491,7 +509,9 @@ struct RoutineSettingsForm: View {
                 Divider()
                 HStack(spacing: 0) {
                     Button {
-                        if let routine = store.addRoutine(String(localized: "새 루틴")) { selection = routine.id }
+                        guard let routine = store.addRoutine(String(localized: "새 루틴")) else { return }
+                        selection = routine.id
+                        startEditing(routine.id)
                     } label: {
                         Image(systemName: "plus").frame(width: 24, height: 20)
                     }
@@ -511,6 +531,8 @@ struct RoutineSettingsForm: View {
                 .padding(.vertical, 4)
             }
             .background(RoundedRectangle(cornerRadius: 8).fill(.background.secondary))
+            // 고른 줄의 파란 바탕이 모서리 밖으로 삐져나오지 않게 둥글게 자른다
+            .clipShape(RoundedRectangle(cornerRadius: 8))
             .overlay(RoundedRectangle(cornerRadius: 8).strokeBorder(.separator))
             Text(String(localized: "위에서부터 차례로 평소 창에 '지금 할 루틴'으로 보여요. 끌어서 순서를 바꿔요.\n지운 루틴의 지난 기록은 남아요."))
                 .font(.callout)
@@ -521,6 +543,15 @@ struct RoutineSettingsForm: View {
         }
         .padding(20)
         .frame(maxHeight: .infinity, alignment: .top)
+    }
+
+    /// 이름 칸을 열고, 줄이 그려진 뒤 커서를 옮긴다 (글자가 모두 골라져 바로 덮어 쓸 수 있다)
+    private func startEditing(_ id: UUID) {
+        editingID = id
+        Task {
+            try? await Task.sleep(for: .milliseconds(50))
+            focusedID = id
+        }
     }
 
     /// 하루가 바뀌는 시각: 자정 ~ 새벽 5시. 루틴에만 쓴다
@@ -560,24 +591,36 @@ struct RoutineSettingsForm: View {
     }
 }
 
-/// 설정 루틴 탭 한 줄: 끌기 손잡이 · 이름(바로 고침) · 요일 메뉴
+/// 설정 루틴 탭 한 줄: 끌기 손잡이 · 이름(더블클릭하면 고치는 칸) · 요일 메뉴
 private struct RoutineSettingsRow: View {
     let routine: Routine
     let store: TodoStore
     @Binding var weekdayEditingID: UUID?
+    let isEditing: Bool
+    var focusedID: FocusState<UUID?>.Binding
+    let endEditing: () -> Void
 
     @State private var draft = ""
-    @FocusState private var isFocused: Bool
 
     var body: some View {
         HStack(spacing: 10) {
             Image(systemName: "line.3.horizontal")
                 .foregroundStyle(.tertiary)
-            TextField("", text: $draft)
-                .textFieldStyle(.plain)
-                .focused($isFocused)
-                .onSubmit { store.renameRoutine(routine, to: draft) }
-                .onChange(of: isFocused) { if !isFocused { store.renameRoutine(routine, to: draft); draft = routine.title } }
+            if isEditing {
+                TextField("", text: $draft)
+                    .textFieldStyle(.plain)
+                    .focused(focusedID, equals: routine.id)
+                    .onAppear { draft = routine.title }
+                    .onSubmit(finishEditing)
+                    .onExitCommand(perform: endEditing)
+                    // 칸 밖을 누르면 고친 이름을 저장한다
+                    .onChange(of: focusedID.wrappedValue) { old, new in
+                        if old == routine.id, new != routine.id { finishEditing() }
+                    }
+            } else {
+                Text(routine.title)
+                    .lineLimit(1)
+            }
             Spacer()
             Menu(routine.repeatDays.label()) {
                 ForEach([RoutineWeekdays.everyday, .weekdays, .weekend], id: \.rawValue) { days in
@@ -606,7 +649,12 @@ private struct RoutineSettingsRow: View {
             }
         }
         .padding(.vertical, 6)
-        .onAppear { draft = routine.title }
-        .onChange(of: routine.title) { if !isFocused { draft = routine.title } }
+    }
+
+    private func finishEditing() {
+        guard isEditing else { return }
+        MarkedText.commit()
+        store.renameRoutine(routine, to: draft)
+        endEditing()
     }
 }
