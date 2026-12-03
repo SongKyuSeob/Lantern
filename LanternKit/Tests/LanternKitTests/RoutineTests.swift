@@ -145,4 +145,55 @@ struct RoutineTests {
         #expect(RoutineWeekdays.weekdays.label(language: .english) == "Weekdays")
         #expect(RoutineWeekdays([.monday, .friday]).label(language: .english) == "Mon·Fri")
     }
+
+    // MARK: 하루가 바뀌는 시각
+
+    @Test("새벽 시각 전은 전날, 그 뒤는 그날. 범위 밖 값은 0~5시로 맞춘다", arguments: [
+        (day(12, 4, hour: 1), 3, day(12, 3)),   // 새벽 1시, 3시에 바뀜 → 전날
+        (day(12, 4, hour: 3), 3, day(12, 4)),   // 딱 3시 → 그날
+        (day(12, 4, hour: 1), 0, day(12, 4)),   // 0시 기준
+        (day(12, 4, hour: 6), 9, day(12, 4)),   // 9시는 5시로 맞춤 → 6시는 그날
+        (day(12, 4, hour: 4), 9, day(12, 3)),   // 5시로 맞춤 → 4시는 전날
+    ])
+    func routineDay(_ input: (Date, Int, Date)) {
+        #expect(RoutineDay.day(for: input.0, startHour: input.1, calendar: calendar) == input.2)
+    }
+
+    @Test("하루를 새벽 3시에 바꾸면 새벽 1시 체크는 전날 것이고, 3시가 지나야 새 하루") func lateNight() throws {
+        let store = try makeStore()
+        let routine = try #require(store.addRoutine("일기"))
+        // 금요일 새벽 1시에 체크 → 목요일 몫
+        store.setRoutineChecked(routine, true, now: day(12, 4, hour: 1), startHour: 3, calendar: calendar)
+        #expect(store.routineProgress(on: day(12, 3, hour: 22), startHour: 3, calendar: calendar).isComplete)
+        #expect(store.routineProgress(on: day(12, 4, hour: 2), startHour: 3, calendar: calendar).isComplete)
+        #expect(store.routineProgress(on: day(12, 4, hour: 3), startHour: 3, calendar: calendar).doneCount == 0)
+        // 0시 기준으로 보면 금요일 몫이 아니다 (저장된 날짜는 목요일)
+        #expect(store.checkedRoutineIDs(on: day(12, 3, hour: 12), calendar: calendar) == [routine.id])
+    }
+
+    @Test("요일도 루틴 하루 기준: 토요일 새벽 1시는 금요일이라 평일 루틴이 보인다") func lateNightWeekday() throws {
+        let store = try makeStore()
+        store.addRoutine("평일", weekdays: .weekdays)
+        let saturdayNight = day(12, 5, hour: 1)
+        #expect(store.routineProgress(on: saturdayNight, startHour: 3, calendar: calendar).total == 1)
+        #expect(store.routineProgress(on: saturdayNight, startHour: 0, calendar: calendar).total == 0)
+    }
+
+    // MARK: 기록
+
+    @Test("기록: 한 루틴은 루틴 하루 날짜에, 지운 루틴도 남고, 중복 체크는 하나로") func history() throws {
+        let store = try makeStore()
+        let water = try #require(store.addRoutine("물"))
+        let diary = try #require(store.addRoutine("일기"))
+        store.setRoutineChecked(water, true, now: day(12, 3, hour: 9), calendar: calendar)
+        store.setRoutineChecked(diary, true, now: day(12, 4, hour: 1), startHour: 3, calendar: calendar)  // 3일 몫
+        // 동기화로 같은 날 체크가 하나 더 생긴 경우
+        store.context.insert(RoutineCheck(routineID: water.id, day: day(12, 3), checkedAt: day(12, 3, hour: 10)))
+        store.archiveRoutine(water)
+        let checks = try store.context.fetch(FetchDescriptor<RoutineCheck>())
+        let routines = History.routines(checks: checks, titles: [water.id: "물", diary.id: "일기"], calendar: calendar)
+        let days = History.days(todos: [], awake: [], routines: routines, calendar: calendar)
+        #expect(days[day(12, 3)]?.routines.map(\.title) == ["물", "일기"])
+        #expect(days[day(12, 4)] == nil)
+    }
 }

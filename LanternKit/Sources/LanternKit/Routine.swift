@@ -31,7 +31,7 @@ public final class Routine {
     }
 }
 
-/// 루틴을 한 날. `day`는 그날 0시
+/// 루틴을 한 날. `day`는 루틴 하루의 날짜(그날 0시). 하루가 새벽에 바뀌게 해 두면 새벽에 한 것은 전날 날짜다 (`RoutineDay`)
 @Model
 public final class RoutineCheck {
     public var id: UUID = UUID()
@@ -43,6 +43,22 @@ public final class RoutineCheck {
         self.routineID = routineID
         self.day = day
         self.checkedAt = checkedAt
+    }
+}
+
+/// 루틴의 하루가 바뀌는 시각 (2026-12-04). 새벽까지 깨어 있는 사람을 위해 0시 ~ 새벽 5시 중에 고른다.
+/// 루틴에만 쓰고, 할 일 기한·기록 창의 날짜는 늘 0시 기준이다
+public enum RoutineDay {
+    public static let startHourKey = "routine.dayStartHour"
+    public static let startHourRange = 0...5
+
+    public static func clampedStartHour(_ hour: Int) -> Int {
+        min(max(hour, startHourRange.lowerBound), startHourRange.upperBound)
+    }
+
+    /// `date`가 속한 루틴 하루의 날짜(그날 0시). 새벽 `startHour`시 전이면 전날이다
+    public static func day(for date: Date, startHour: Int, calendar: Calendar = .current) -> Date {
+        calendar.startOfDay(for: date.addingTimeInterval(-3600 * Double(clampedStartHour(startHour))))
     }
 }
 
@@ -123,10 +139,11 @@ public struct RoutineProgress: Equatable {
     }
 
     /// 화면에서 `@Query`로 받은 루틴·체크로 그날 진행을 만든다. `routines`는 목록 순서대로 넘긴다
-    public init(routines: [Routine], checks: [RoutineCheck], on date: Date, calendar: Calendar = .current) {
+    public init(routines: [Routine], checks: [RoutineCheck], on date: Date, startHour: Int = 0, calendar: Calendar = .current) {
+        let day = RoutineDay.day(for: date, startHour: startHour, calendar: calendar)
         self.init(
-            routines: routines.filter { $0.archivedAt == nil && $0.repeatDays.includes(date, calendar: calendar) },
-            doneIDs: Set(checks.filter { calendar.isDate($0.day, inSameDayAs: date) }.map(\.routineID))
+            routines: routines.filter { $0.archivedAt == nil && $0.repeatDays.includes(day, calendar: calendar) },
+            doneIDs: Set(checks.filter { calendar.isDate($0.day, inSameDayAs: day) }.map(\.routineID))
         )
     }
 }
@@ -153,16 +170,26 @@ public extension TodoStore {
     }
 
     /// 그날 한 루틴의 id. 같은 날 체크가 둘 있어도(동기화) 하나로 친다
-    func checkedRoutineIDs(on date: Date, calendar: Calendar = .current) -> Set<UUID> {
-        Set(checks(on: date, calendar: calendar).map(\.routineID))
+    func checkedRoutineIDs(on date: Date, startHour: Int = 0, calendar: Calendar = .current) -> Set<UUID> {
+        Set(checks(onDay: RoutineDay.day(for: date, startHour: startHour, calendar: calendar), calendar: calendar).map(\.routineID))
     }
 
     /// 오늘(그날) 루틴 진행
-    func routineProgress(on date: Date = Date(), calendar: Calendar = .current) -> RoutineProgress {
-        RoutineProgress(
-            routines: routines().filter { $0.repeatDays.includes(date, calendar: calendar) },
-            doneIDs: checkedRoutineIDs(on: date, calendar: calendar)
+    func routineProgress(on date: Date = Date(), startHour: Int = 0, calendar: Calendar = .current) -> RoutineProgress {
+        let day = RoutineDay.day(for: date, startHour: startHour, calendar: calendar)
+        return RoutineProgress(
+            routines: routines().filter { $0.repeatDays.includes(day, calendar: calendar) },
+            doneIDs: Set(checks(onDay: day, calendar: calendar).map(\.routineID))
         )
+    }
+
+    /// 기록 창에 보여 줄 한 루틴 전부 (지운 루틴 포함). 루틴 이름은 지금 이름을 쓴다
+    func routineHistory() -> [HistoryRoutine] {
+        let titles = Dictionary(
+            ((try? context.fetch(FetchDescriptor<Routine>())) ?? []).map { ($0.id, $0.title) },
+            uniquingKeysWith: { first, _ in first }
+        )
+        return History.routines(checks: (try? context.fetch(FetchDescriptor<RoutineCheck>())) ?? [], titles: titles)
     }
 
     // MARK: - 바꾸기
@@ -212,11 +239,12 @@ public extension TodoStore {
     }
 
     /// 그날 했다고 표시하거나 지운다. 지울 때는 그날 체크를 모두 지운다 (동기화로 둘 생겼을 때 대비)
-    func setRoutineChecked(_ routine: Routine, _ checked: Bool, now: Date = Date(), calendar: Calendar = .current) {
-        let existing = checks(on: now, calendar: calendar).filter { $0.routineID == routine.id }
+    func setRoutineChecked(_ routine: Routine, _ checked: Bool, now: Date = Date(), startHour: Int = 0, calendar: Calendar = .current) {
+        let day = RoutineDay.day(for: now, startHour: startHour, calendar: calendar)
+        let existing = checks(onDay: day, calendar: calendar).filter { $0.routineID == routine.id }
         if checked {
             guard existing.isEmpty else { return }
-            context.insert(RoutineCheck(routineID: routine.id, day: calendar.startOfDay(for: now), checkedAt: now))
+            context.insert(RoutineCheck(routineID: routine.id, day: day, checkedAt: now))
         } else {
             guard !existing.isEmpty else { return }
             existing.forEach(context.delete)
@@ -226,8 +254,9 @@ public extension TodoStore {
 
     // MARK: - 내부
 
-    private func checks(on date: Date, calendar: Calendar) -> [RoutineCheck] {
-        let start = calendar.startOfDay(for: date)
+    /// 루틴 하루(`day`, 그날 0시)의 체크
+    private func checks(onDay day: Date, calendar: Calendar) -> [RoutineCheck] {
+        let start = calendar.startOfDay(for: day)
         let end = calendar.date(byAdding: .day, value: 1, to: start) ?? start
         let descriptor = FetchDescriptor<RoutineCheck>(
             predicate: #Predicate { check in check.day >= start && check.day < end }

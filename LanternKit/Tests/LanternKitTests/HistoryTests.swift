@@ -142,6 +142,22 @@ struct HistoryMarkdownTests {
         #expect(History.markdown(for: day, calendar: calendar, language: .korean).contains("- [x] 배포 (기한 2026-10-30 15:05)\n"))
     }
 
+    @Test("한 루틴은 끝낸 일 다음 '루틴' 묶음, 지운 일만 볼 때는 빠진다") func routines() {
+        let day = History.days(
+            todos: [HistoryTodo(title: "배포", isDone: true, completedAt: date(29, 9), hiddenAt: nil)],
+            awake: [],
+            routines: [
+                HistoryRoutine(title: "일기", day: date(29, 0), checkedAt: date(29, 22)),
+                HistoryRoutine(title: "물", day: date(29, 0), checkedAt: date(29, 8)),
+            ],
+            calendar: calendar
+        ).values.first!
+        let markdown = History.markdown(for: day, calendar: calendar, language: .korean)
+        #expect(markdown.contains("### 끝낸 일\n- [x] 배포\n\n### 루틴\n- [x] 물\n- [x] 일기\n"))
+        #expect(!History.markdown(for: day, filter: .removed, calendar: calendar, language: .korean).contains("루틴"))
+        #expect(History.markdown(for: day, calendar: calendar, language: .english).contains("### Routines\n"))
+    }
+
     @Test("중요한 할 일은 굵게") func important() {
         let day = History.days(
             todos: [
