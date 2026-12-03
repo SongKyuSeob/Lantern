@@ -63,3 +63,17 @@ extension PanelSize {
         (value * current.scale * 2).rounded() / 2
     }
 }
+
+/// 설정 → 일반 → "평소 창에 보일 것" (2026-11-18). 순서는 깨어 있기 → 할 일 → 루틴으로 고정이고,
+/// 깨어 있기 줄은 앱의 중심이라 늘 보인다(새 버전 표시도 이 줄에 붙어 있다)
+enum PassiveSections {
+    static let showsTodosKey = "panel.showsTodos"
+    /// 평소 창에 보일 할 일 개수. 나머지는 "⋯ n more"
+    static let todoCountKey = "panel.todoCount"
+    static let todoCountRange = 1...5
+    static let defaultTodoCount = 3
+
+    static func clampedTodoCount(_ value: Int) -> Int {
+        min(max(value, todoCountRange.lowerBound), todoCountRange.upperBound)
+    }
+}

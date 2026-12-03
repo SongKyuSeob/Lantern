@@ -47,6 +47,7 @@
 | 활성 창 | expanded window | 아이콘·단축키로 연 창 (README에서만 씀) |
 | 한 줄 보기 | single-line view | 메뉴 항목은 **Single-Line View** |
 | 창 모습 / 평소 창 불투명도 / 크기 | Appearance / Summary window opacity / Size | 크기 단계: Small / Default / Large / Larger |
+| 평소 창에 보일 것 / 항상 보여요 / 보일 개수 | Show in summary window / Always shown / Number shown | "%lld개"는 숫자만 |
 
 ### 깨어 있기 탭·메뉴
 

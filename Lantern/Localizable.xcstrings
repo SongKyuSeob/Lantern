@@ -293,6 +293,22 @@
     "%lld%%": {
       "shouldTranslate": false
     },
+    "%lld개": {
+      "localizations": {
+        "en": {
+          "stringUnit": {
+            "state": "translated",
+            "value": "%lld"
+          }
+        },
+        "ko": {
+          "stringUnit": {
+            "state": "translated",
+            "value": "%lld개"
+          }
+        }
+      }
+    },
     "%lld시간": {
       "localizations": {
         "en": {
@@ -1357,6 +1373,22 @@
         }
       }
     },
+    "나머지 할 일은 개수만 보여요. 펼친 창에는 늘 전부 보여요.": {
+      "localizations": {
+        "en": {
+          "stringUnit": {
+            "state": "translated",
+            "value": "Other to-dos show as a count. The expanded window always shows them all."
+          }
+        },
+        "ko": {
+          "stringUnit": {
+            "state": "translated",
+            "value": "나머지 할 일은 개수만 보여요. 펼친 창에는 늘 전부 보여요."
+          }
+        }
+      }
+    },
     "낮출수록 뒤가 잘 비쳐요. 눌러서 펼친 창은 그대로 진하게 보여요.": {
       "localizations": {
         "en": {
@@ -2137,6 +2169,22 @@
           "stringUnit": {
             "state": "translated",
             "value": "보기"
+          }
+        }
+      }
+    },
+    "보일 개수": {
+      "localizations": {
+        "en": {
+          "stringUnit": {
+            "state": "translated",
+            "value": "Number shown"
+          }
+        },
+        "ko": {
+          "stringUnit": {
+            "state": "translated",
+            "value": "보일 개수"
           }
         }
       }
@@ -3597,6 +3645,22 @@
         }
       }
     },
+    "평소 창에 보일 것": {
+      "localizations": {
+        "en": {
+          "stringUnit": {
+            "state": "translated",
+            "value": "Show in summary window"
+          }
+        },
+        "ko": {
+          "stringUnit": {
+            "state": "translated",
+            "value": "평소 창에 보일 것"
+          }
+        }
+      }
+    },
     "평소 창을 한 줄로 보기": {
       "localizations": {
         "en": {
@@ -3749,6 +3813,22 @@
           "stringUnit": {
             "state": "translated",
             "value": "할 일 추가"
+          }
+        }
+      }
+    },
+    "항상 보여요": {
+      "localizations": {
+        "en": {
+          "stringUnit": {
+            "state": "translated",
+            "value": "Always shown"
+          }
+        },
+        "ko": {
+          "stringUnit": {
+            "state": "translated",
+            "value": "항상 보여요"
           }
         }
       }
