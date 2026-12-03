@@ -552,7 +552,8 @@ struct RoutineSettingsForm: View {
     }
 
     private func move(from source: IndexSet, to destination: Int) {
-        guard let index = source.first else { return }
+        // 제자리에 놓으면 아무것도 안 한다 (자기 앞·바로 뒤 자리)
+        guard let index = source.first, destination != index, destination != index + 1 else { return }
         let routine = routines[index]
         // 놓은 자리에 원래 있던 루틴 앞으로 옮긴다 (맨 끝이면 맨 뒤로)
         store.moveRoutine(routine, before: destination < routines.count ? routines[destination] : nil)
