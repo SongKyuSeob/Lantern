@@ -234,7 +234,8 @@ final class AppDelegate: NSObject, NSApplicationDelegate {
             let markdown = store.allItems().compactMap(\.completedAt).max().map { last in
                 History.days(
                     todos: store.allItems().map { HistoryTodo(title: $0.title, isDone: $0.isDone, completedAt: $0.completedAt, hiddenAt: $0.hiddenAt, note: $0.note, dueDate: $0.dueDate, isImportant: $0.isImportant, dueHasTime: $0.dueHasTime) },
-                    awake: store.awakeRecords().map { HistoryAwake(startedAt: $0.startedAt, endedAt: $0.endedAt, optionLabel: $0.optionLabel, usedLidMode: $0.usedLidMode) }
+                    awake: store.awakeRecords().map { HistoryAwake(startedAt: $0.startedAt, endedAt: $0.endedAt, optionLabel: $0.optionLabel, usedLidMode: $0.usedLidMode) },
+                    routines: store.routineHistory()
                 )[Calendar.current.startOfDay(for: last)]
             }
             if let day = markdown ?? nil {

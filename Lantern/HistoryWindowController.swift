@@ -53,6 +53,9 @@ final class HistoryWindowController {
 struct HistoryView: View {
     @Query private var todos: [TodoItem]
     @Query(sort: \AwakeRecord.startedAt) private var records: [AwakeRecord]
+    /// 지운 루틴도 기록에는 이름이 남아야 해서 전부 읽는다
+    @Query private var routines: [Routine]
+    @Query private var routineChecks: [RoutineCheck]
 
     @AppStorage("history.metric") private var metric: HistoryMetric = .todos
     @State private var selectedDay = Calendar.current.startOfDay(for: Date())
@@ -65,7 +68,11 @@ struct HistoryView: View {
     private var days: [Date: HistoryDay] {
         History.days(
             todos: todos.map { HistoryTodo(title: $0.title, isDone: $0.isDone, completedAt: $0.completedAt, hiddenAt: $0.hiddenAt, note: $0.note, dueDate: $0.dueDate, isImportant: $0.isImportant, dueHasTime: $0.dueHasTime) },
-            awake: records.map { HistoryAwake(startedAt: $0.startedAt, endedAt: $0.endedAt, optionLabel: $0.optionLabel, usedLidMode: $0.usedLidMode) }
+            awake: records.map { HistoryAwake(startedAt: $0.startedAt, endedAt: $0.endedAt, optionLabel: $0.optionLabel, usedLidMode: $0.usedLidMode) },
+            routines: History.routines(
+                checks: routineChecks,
+                titles: Dictionary(routines.map { ($0.id, $0.title) }, uniquingKeysWith: { first, _ in first })
+            )
         )
     }
 
@@ -322,6 +329,13 @@ private struct HistoryDayDetail: View {
                         }
                     }
                 }
+                if filter != .removed, !day.routines.isEmpty {
+                    section(String(localized: "history.section.routines", defaultValue: "루틴 \(day.routines.count)", comment: "기록 창 날짜 아래 묶음 제목")) {
+                        ForEach(Array(day.routines.enumerated()), id: \.offset) { _, routine in
+                            routineRow(routine)
+                        }
+                    }
+                }
                 if filter != .completed, !day.removed.isEmpty {
                     section(String(localized: "history.section.removed", defaultValue: "지운 일 \(day.removed.count)", comment: "기록 창 날짜 아래 묶음 제목")) {
                         ForEach(Array(day.removed.enumerated()), id: \.offset) { _, todo in
@@ -346,8 +360,8 @@ private struct HistoryDayDetail: View {
 
     private func isEmpty(_ day: HistoryDay) -> Bool {
         switch filter {
-        case .all: day.completed.isEmpty && day.removed.isEmpty && (day.awake.isEmpty || !showsAwake)
-        case .completed: day.completed.isEmpty
+        case .all: day.completed.isEmpty && day.removed.isEmpty && day.routines.isEmpty && (day.awake.isEmpty || !showsAwake)
+        case .completed: day.completed.isEmpty && day.routines.isEmpty
         case .removed: day.removed.isEmpty
         }
     }
@@ -391,6 +405,21 @@ private struct HistoryDayDetail: View {
                     .foregroundStyle(.secondary)
                     .monospacedDigit()
             }
+        }
+    }
+
+    /// 한 루틴: 점선이 아닌 파란 체크로, 시각은 한 시각
+    private func routineRow(_ routine: HistoryRoutine) -> some View {
+        HStack(spacing: 8) {
+            Image(systemName: "checkmark.circle.fill")
+                .foregroundStyle(Color.accentColor.opacity(0.7))
+            Text(routine.title)
+                .textSelection(.enabled)
+            Spacer()
+            Text(History.clock(routine.checkedAt))
+                .font(.caption)
+                .foregroundStyle(.secondary)
+                .monospacedDigit()
         }
     }
 

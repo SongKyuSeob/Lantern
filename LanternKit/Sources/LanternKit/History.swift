@@ -48,12 +48,27 @@ public struct HistoryAwake: Equatable, Sendable {
     public var duration: TimeInterval { max(0, endedAt.timeIntervalSince(startedAt)) }
 }
 
+/// 기록 창에 쓰는 한 루틴 하나. `day`는 루틴 하루의 날짜(그날 0시)라, 하루를 새벽에 바꿔 두면 새벽에 한 것도 전날에 든다
+public struct HistoryRoutine: Equatable, Sendable {
+    public let title: String
+    public let day: Date
+    public let checkedAt: Date
+
+    public init(title: String, day: Date, checkedAt: Date) {
+        self.title = title
+        self.day = day
+        self.checkedAt = checkedAt
+    }
+}
+
 /// 하루치 기록
 public struct HistoryDay: Equatable, Sendable {
     public let day: Date
     public internal(set) var completed: [HistoryTodo] = []
     public internal(set) var removed: [HistoryTodo] = []
     public internal(set) var awake: [HistoryAwake] = []
+    /// 그날 한 루틴 (못 한 루틴은 넣지 않는다, 2026-12-04)
+    public internal(set) var routines: [HistoryRoutine] = []
 
     public var awakeDuration: TimeInterval { awake.reduce(0) { $0 + $1.duration } }
 
@@ -64,7 +79,7 @@ public struct HistoryDay: Equatable, Sendable {
         copy.removed = removed.filter(isIncluded)
         return copy
     }
-    public var isEmpty: Bool { completed.isEmpty && removed.isEmpty && awake.isEmpty }
+    public var isEmpty: Bool { completed.isEmpty && removed.isEmpty && awake.isEmpty && routines.isEmpty }
 }
 
 /// 잔디 색을 무엇으로 정할지
@@ -84,8 +99,10 @@ public enum HistoryFilter: String, CaseIterable, Sendable {
 
 /// 날짜별 묶기, 잔디 칸과 진하기, Markdown 내보내기
 public enum History {
-    /// 할 일은 끝낸 날(끝낸 일) 또는 치운 날(지운 일)에, 깨어 있기는 시작한 날에 넣는다
-    public static func days(todos: [HistoryTodo], awake: [HistoryAwake], calendar: Calendar = .current) -> [Date: HistoryDay] {
+    /// 할 일은 끝낸 날(끝낸 일) 또는 치운 날(지운 일)에, 깨어 있기는 시작한 날에, 루틴은 루틴 하루의 날짜에 넣는다
+    public static func days(
+        todos: [HistoryTodo], awake: [HistoryAwake], routines: [HistoryRoutine] = [], calendar: Calendar = .current
+    ) -> [Date: HistoryDay] {
         var result: [Date: HistoryDay] = [:]
         func update(_ date: Date, _ change: (inout HistoryDay) -> Void) {
             let day = calendar.startOfDay(for: date)
@@ -103,13 +120,29 @@ public enum History {
         for record in awake {
             update(record.startedAt) { $0.awake.append(record) }
         }
+        for routine in routines {
+            update(routine.day) { $0.routines.append(routine) }
+        }
         for (day, var value) in result {
+            value.routines.sort { $0.checkedAt < $1.checkedAt }
             value.completed.sort { ($0.completedAt ?? .distantPast) < ($1.completedAt ?? .distantPast) }
             value.removed.sort { ($0.hiddenAt ?? .distantPast) < ($1.hiddenAt ?? .distantPast) }
             value.awake.sort { $0.startedAt < $1.startedAt }
             result[day] = value
         }
         return result
+    }
+
+    /// 저장된 체크를 기록용으로 바꾼다. 같은 루틴·같은 날 체크가 둘이면(동기화) 하나만, 이름을 모르는 루틴은 뺀다
+    public static func routines(checks: [RoutineCheck], titles: [UUID: String], calendar: Calendar = .current) -> [HistoryRoutine] {
+        var seen = Set<String>()
+        return checks.sorted { $0.checkedAt < $1.checkedAt }.compactMap { check in
+            let day = calendar.startOfDay(for: check.day)
+            guard let title = titles[check.routineID],
+                  seen.insert("\(check.routineID)|\(day.timeIntervalSince1970)").inserted
+            else { return nil }
+            return HistoryRoutine(title: title, day: day, checkedAt: check.checkedAt)
+        }
     }
 
     /// 잔디 칸. 바깥 배열은 주(오래된 것부터), 안쪽은 그 주의 7일(주의 첫날부터).
@@ -187,6 +220,11 @@ public enum History {
             lines += day.completed.flatMap {
                 ["- [x] \(markdownTitle($0))" + dueSuffix($0, calendar: calendar, language: language)] + noteLines($0.note)
             }
+        }
+        if filter != .removed, !day.routines.isEmpty {
+            lines.append("")
+            lines.append("### " + localized("루틴", language))
+            lines += day.routines.map { "- [x] \($0.title)" }
         }
         if filter != .completed, !day.removed.isEmpty {
             lines.append("")

@@ -291,6 +291,22 @@
         }
       }
     },
+    "루틴": {
+      "localizations": {
+        "en": {
+          "stringUnit": {
+            "state": "translated",
+            "value": "Routines"
+          }
+        },
+        "ko": {
+          "stringUnit": {
+            "state": "translated",
+            "value": "루틴"
+          }
+        }
+      }
+    },
     "매일": {
       "localizations": {
         "en": {
