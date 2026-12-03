@@ -26,7 +26,11 @@ enum DemoData {
             let item = TodoItem(title: title, order: Double(index + 1), createdAt: now.addingTimeInterval(-3600 * Double(5 - index)))
             if index == 0 { item.note = String(localized: "토큰 갱신 로직은 그대로 두고\nUI만 먼저 나누기") }
             // 기한: 하나는 내일(임박), 하나는 다음 주
-            if index == 2 { item.dueDate = calendar.date(byAdding: .day, value: 1, to: calendar.startOfDay(for: now)) }
+            if index == 2 {
+                // 시간 정한 기한: 오늘 밤 11시 (오늘이라 시각으로 보인다)
+                item.dueDate = calendar.date(bySettingHour: 23, minute: 0, second: 0, of: now)
+                item.dueHasTime = true
+            }
             if index == 3 { item.dueDate = calendar.date(byAdding: .day, value: 8, to: calendar.startOfDay(for: now)) }
             // 중요 표시: 위 두 개 (임박한 할 일 다음 자리로 모인다)
             if index < 2 { item.isImportant = true }

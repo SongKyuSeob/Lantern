@@ -80,6 +80,7 @@
 | 저장 / 취소 | Save / Cancel |
 | 기한 정하기… / 기한 바꾸기… / 기한 없애기 | Set Due Date… / Change Due Date… / Remove Due Date |
 | 중요 표시 / 중요 표시 빼기 | Mark as Important / Unmark as Important |
+| 시간 정하기 (기한 말풍선) | Set Time |
 | 정하기 / 오늘 | Set / Today |
 | 오늘 / 내일 / 3일 남음 / 2일 지남 | Today / Tomorrow / 3 days left / 2 days overdue |
 | 이름 바꾸기 | Rename |

@@ -18,8 +18,10 @@ public final class TodoItem {
     public var hiddenAt: Date?
     /// 할 일에 붙인 메모. 없으면 빈 글
     public var note: String = ""
-    /// 기한 (그날 0시). 없으면 `nil`
+    /// 기한. 시간을 안 정했으면 그날 0시, 정했으면 그 시각(분 단위). 없으면 `nil`
     public var dueDate: Date?
+    /// 기한에 시간까지 정했는지. 예전 기한은 `false`라 날짜만으로 읽힌다 (2026-11-30)
+    public var dueHasTime: Bool = false
     /// 중요 표시. 화면에서 임박한 할 일 다음, 나머지 위에 모아 옅은 주황빛을 깐다
     public var isImportant: Bool = false
 
@@ -161,11 +163,15 @@ public final class TodoStore {
         save()
     }
 
-    /// 기한을 정한다. 시각은 버리고 그날 0시로 저장한다. `nil`이면 기한을 없앤다
-    public func setDueDate(_ item: TodoItem, to date: Date?, calendar: Calendar = .current) {
-        let day = date.map { calendar.startOfDay(for: $0) }
-        guard day != item.dueDate else { return }
-        item.dueDate = day
+    /// 기한을 정한다. `hasTime`이 아니면 시각은 버리고 그날 0시로, 맞으면 초를 버리고 저장한다. `nil`이면 기한을 없앤다
+    public func setDueDate(_ item: TodoItem, to date: Date?, hasTime: Bool = false, calendar: Calendar = .current) {
+        let due = date.map { date in
+            hasTime ? calendar.dateInterval(of: .minute, for: date)?.start ?? date : calendar.startOfDay(for: date)
+        }
+        let keepsTime = due != nil && hasTime
+        guard due != item.dueDate || keepsTime != item.dueHasTime else { return }
+        item.dueDate = due
+        item.dueHasTime = keepsTime
         save()
     }
 

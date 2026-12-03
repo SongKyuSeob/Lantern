@@ -57,6 +57,44 @@ struct TodoDueTests {
         #expect(arranged.rest.map(\.title) == ["라"])
     }
 
+    @Test("시간 정한 기한: 오늘은 시각, 내일 24시간 안은 내일+시각, 그 밖은 날짜", arguments: [
+        (day(11, 4, hour: 18), "오후 6:00"),        // 오늘
+        (day(11, 4, hour: 9), "오전 9:00"),         // 오늘인데 지남
+        (day(11, 5, hour: 10), "내일 오전 10:00"),  // 내일, 19시간 남음
+        (day(11, 5, hour: 16), "11/5"),             // 내일이지만 25시간 남음
+        (day(11, 3, hour: 20), "11/3"),             // 어제 지남
+        (day(11, 9, hour: 10), "11/9"),
+    ])
+    func timedLabel(_ input: (Date, String)) {
+        #expect(TodoDue.label(input.0, hasTime: true, now: now, calendar: calendar, language: .korean) == input.1)
+    }
+
+    @Test("시간 안 정한 기한은 오늘이어도 날짜") func untimedLabel() {
+        #expect(TodoDue.label(day(11, 4), hasTime: false, now: now, calendar: calendar, language: .korean) == "11/4")
+    }
+
+    @Test("시간을 정하면 분까지 남기고, 안 정하면 그날 0시") func setDueTime() throws {
+        let store = TodoStore(container: try TodoStore.makeContainer(url: nil))
+        let item = try #require(store.add("가"))
+        store.setDueDate(item, to: day(11, 5, hour: 10).addingTimeInterval(30 * 60 + 42), hasTime: true, calendar: calendar)
+        #expect(item.dueDate == day(11, 5, hour: 10).addingTimeInterval(30 * 60))
+        #expect(item.dueHasTime)
+        store.setDueDate(item, to: day(11, 5, hour: 10), calendar: calendar)
+        #expect(item.dueDate == day(11, 5))
+        #expect(!item.dueHasTime)
+    }
+
+    @Test("임박한 같은 날 기한은 시각 순, 시간 없는 것은 그날 맨 뒤") func arrangeTimed() throws {
+        let store = TodoStore(container: try TodoStore.makeContainer(url: nil))
+        let items = ["가", "나", "다", "라"].compactMap { store.add($0) }
+        store.setDueDate(items[0], to: day(11, 5), calendar: calendar)                         // 내일, 시간 없음
+        store.setDueDate(items[1], to: day(11, 5, hour: 18), hasTime: true, calendar: calendar) // 내일 18시
+        store.setDueDate(items[2], to: day(11, 5, hour: 9), hasTime: true, calendar: calendar)  // 내일 9시
+        store.setDueDate(items[3], to: day(11, 4), calendar: calendar)                         // 오늘, 시간 없음
+        let arranged = TodoDue.arrange(store.openItems(), now: now, days: 1, calendar: calendar)
+        #expect(arranged.soon.map(\.title) == ["라", "다", "나", "가"])
+    }
+
     @Test("기한 표시: 올해는 월/일, 다른 해는 연도까지") func label() {
         #expect(TodoDue.label(day(11, 7), now: now, calendar: calendar) == "11/7")
         #expect(TodoDue.label(day(1, 5, year: 2027), now: now, calendar: calendar) == "2027/1/5")

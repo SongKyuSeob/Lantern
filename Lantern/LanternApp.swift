@@ -211,7 +211,12 @@ final class AppDelegate: NSObject, NSApplicationDelegate {
                 TodoNoteEditor(title: item?.title ?? "", note: item?.note ?? "", onSave: { _ in }, onCancel: {})
             }
             render("editor-due", width: 260, background: .windowBackgroundColor) {
-                TodoDueEditor(title: item?.title ?? "", current: nil, onSave: { _ in }, onCancel: {})
+                // 시간까지 정한 할 일로 그려 시간 고르는 칸도 보이게 한다
+                let timed = store.openItems().first { $0.dueHasTime }
+                TodoDueEditor(
+                    title: timed?.title ?? "", current: timed?.dueDate, currentHasTime: timed?.dueHasTime ?? false,
+                    onSave: { _, _ in }, onCancel: {}
+                )
             }
             render("history", width: 740, background: .windowBackgroundColor) {
                 HistoryView().modelContainer(store.container).frame(height: 640)
@@ -228,7 +233,7 @@ final class AppDelegate: NSObject, NSApplicationDelegate {
             }
             let markdown = store.allItems().compactMap(\.completedAt).max().map { last in
                 History.days(
-                    todos: store.allItems().map { HistoryTodo(title: $0.title, isDone: $0.isDone, completedAt: $0.completedAt, hiddenAt: $0.hiddenAt, note: $0.note, dueDate: $0.dueDate, isImportant: $0.isImportant) },
+                    todos: store.allItems().map { HistoryTodo(title: $0.title, isDone: $0.isDone, completedAt: $0.completedAt, hiddenAt: $0.hiddenAt, note: $0.note, dueDate: $0.dueDate, isImportant: $0.isImportant, dueHasTime: $0.dueHasTime) },
                     awake: store.awakeRecords().map { HistoryAwake(startedAt: $0.startedAt, endedAt: $0.endedAt, optionLabel: $0.optionLabel, usedLidMode: $0.usedLidMode) }
                 )[Calendar.current.startOfDay(for: last)]
             }

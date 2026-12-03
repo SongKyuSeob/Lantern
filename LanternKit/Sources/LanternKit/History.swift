@@ -9,12 +9,14 @@ public struct HistoryTodo: Equatable, Sendable {
     public let note: String
     public let dueDate: Date?
     public let isImportant: Bool
+    public let dueHasTime: Bool
 
     public init(
         title: String, isDone: Bool, completedAt: Date?, hiddenAt: Date?, note: String = "", dueDate: Date? = nil,
-        isImportant: Bool = false
+        isImportant: Bool = false, dueHasTime: Bool = false
     ) {
         self.title = title
+        self.dueHasTime = dueHasTime
         self.isImportant = isImportant
         self.note = note
         self.dueDate = dueDate
@@ -183,14 +185,14 @@ public enum History {
             lines.append("")
             lines.append("### " + localized("끝낸 일", language))
             lines += day.completed.flatMap {
-                ["- [x] \(markdownTitle($0))" + dueSuffix($0.dueDate, calendar: calendar, language: language)] + noteLines($0.note)
+                ["- [x] \(markdownTitle($0))" + dueSuffix($0, calendar: calendar, language: language)] + noteLines($0.note)
             }
         }
         if filter != .completed, !day.removed.isEmpty {
             lines.append("")
             lines.append("### " + localized("지운 일", language))
             lines += day.removed.flatMap {
-                ["- [ ] ~~\(markdownTitle($0))~~" + dueSuffix($0.dueDate, calendar: calendar, language: language)] + noteLines($0.note)
+                ["- [ ] ~~\(markdownTitle($0))~~" + dueSuffix($0, calendar: calendar, language: language)] + noteLines($0.note)
             }
         }
         if filter == .all, !day.awake.isEmpty {
@@ -213,11 +215,12 @@ public enum History {
         todo.isImportant ? "**\(todo.title)**" : todo.title
     }
 
-    /// " (기한 2026-11-07)", " (due 2026-11-07)". 기한이 없으면 빈 글
-    private static func dueSuffix(_ dueDate: Date?, calendar: Calendar, language: AppLanguage) -> String {
-        guard let dueDate else { return "" }
-        let parts = calendar.dateComponents([.year, .month, .day], from: dueDate)
-        let date = String(format: "%04d-%02d-%02d", parts.year ?? 0, parts.month ?? 0, parts.day ?? 0)
+    /// " (기한 2026-11-07)", " (due 2026-11-07)", 시간을 정했으면 " (기한 2026-11-07 15:00)". 기한이 없으면 빈 글
+    private static func dueSuffix(_ todo: HistoryTodo, calendar: Calendar, language: AppLanguage) -> String {
+        guard let dueDate = todo.dueDate else { return "" }
+        let parts = calendar.dateComponents([.year, .month, .day, .hour, .minute], from: dueDate)
+        var date = String(format: "%04d-%02d-%02d", parts.year ?? 0, parts.month ?? 0, parts.day ?? 0)
+        if todo.dueHasTime { date += String(format: " %02d:%02d", parts.hour ?? 0, parts.minute ?? 0) }
         return " (" + localized("기한", language) + " \(date))"
     }
 

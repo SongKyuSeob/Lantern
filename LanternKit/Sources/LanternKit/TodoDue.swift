@@ -32,9 +32,36 @@ public enum TodoDue {
                 rest.append(item)
             }
         }
-        // 기한이 같으면 끌어서 정한 순서를 따른다
-        soon.sort { ($0.due, $0.offset) < ($1.due, $1.offset) }
+        // 같은 날이면 시간 정한 것이 시각 순으로 먼저, 시간 없는 것은 그날 맨 뒤. 그래도 같으면 끌어서 정한 순서
+        soon.sort { (sortKey($0.item, calendar: calendar), $0.offset) < (sortKey($1.item, calendar: calendar), $1.offset) }
         return (soon.map(\.item), important, rest)
+    }
+
+    /// 시간 없는 기한은 그날 끝으로 쳐서, 같은 날 시간 정한 기한 뒤에 오게 한다
+    private static func sortKey(_ item: TodoItem, calendar: Calendar) -> Date {
+        guard let due = item.dueDate else { return .distantFuture }
+        if item.dueHasTime { return due }
+        let day = calendar.startOfDay(for: due)
+        return calendar.date(byAdding: .day, value: 1, to: day)?.addingTimeInterval(-1) ?? day
+    }
+
+    /// 목록에 보이는 기한 글자. 시간을 정했으면 남은 정도에 따라 바꾼다 (2026-11-30):
+    /// - 오늘(지났어도): "오후 3:00"
+    /// - 내일이고 24시간이 안 남았으면: "내일 오전 10:00"
+    /// - 그 밖: 날짜 "12/3" (시간 없는 기한과 같다)
+    public static func label(
+        _ dueDate: Date, hasTime: Bool, now: Date, calendar: Calendar = .current,
+        language: AppLanguage = Localization.language
+    ) -> String {
+        if hasTime {
+            let clock = History.clock(dueDate, calendar: calendar, language: language)
+            if calendar.isDate(dueDate, inSameDayAs: now) { return clock }
+            if let tomorrow = calendar.date(byAdding: .day, value: 1, to: now),
+               calendar.isDate(dueDate, inSameDayAs: tomorrow), dueDate.timeIntervalSince(now) < 86_400 {
+                return localized("내일", language) + " " + clock
+            }
+        }
+        return label(dueDate, now: now, calendar: calendar)
     }
 
     /// "11/7". 올해가 아니면 "2027/1/5"
