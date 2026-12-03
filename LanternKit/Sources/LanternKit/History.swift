@@ -8,9 +8,14 @@ public struct HistoryTodo: Equatable, Sendable {
     public let hiddenAt: Date?
     public let note: String
     public let dueDate: Date?
+    public let isImportant: Bool
 
-    public init(title: String, isDone: Bool, completedAt: Date?, hiddenAt: Date?, note: String = "", dueDate: Date? = nil) {
+    public init(
+        title: String, isDone: Bool, completedAt: Date?, hiddenAt: Date?, note: String = "", dueDate: Date? = nil,
+        isImportant: Bool = false
+    ) {
         self.title = title
+        self.isImportant = isImportant
         self.note = note
         self.dueDate = dueDate
         self.isDone = isDone
@@ -178,14 +183,14 @@ public enum History {
             lines.append("")
             lines.append("### " + localized("끝낸 일", language))
             lines += day.completed.flatMap {
-                ["- [x] \($0.title)" + dueSuffix($0.dueDate, calendar: calendar, language: language)] + noteLines($0.note)
+                ["- [x] \(markdownTitle($0))" + dueSuffix($0.dueDate, calendar: calendar, language: language)] + noteLines($0.note)
             }
         }
         if filter != .completed, !day.removed.isEmpty {
             lines.append("")
             lines.append("### " + localized("지운 일", language))
             lines += day.removed.flatMap {
-                ["- [ ] ~~\($0.title)~~" + dueSuffix($0.dueDate, calendar: calendar, language: language)] + noteLines($0.note)
+                ["- [ ] ~~\(markdownTitle($0))~~" + dueSuffix($0.dueDate, calendar: calendar, language: language)] + noteLines($0.note)
             }
         }
         if filter == .all, !day.awake.isEmpty {
@@ -201,6 +206,11 @@ public enum History {
             }
         }
         return lines.joined(separator: "\n") + "\n"
+    }
+
+    /// 중요한 할 일은 굵게
+    private static func markdownTitle(_ todo: HistoryTodo) -> String {
+        todo.isImportant ? "**\(todo.title)**" : todo.title
     }
 
     /// " (기한 2026-11-07)", " (due 2026-11-07)". 기한이 없으면 빈 글

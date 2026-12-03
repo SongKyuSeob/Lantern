@@ -39,7 +39,22 @@ struct TodoDueTests {
         store.setDueDate(items[4], to: day(11, 20), calendar: calendar) // 마: 멀었음
         let arranged = TodoDue.arrange(store.openItems(), now: now, days: 1, calendar: calendar)
         #expect(arranged.soon.map(\.title) == ["라", "나"])
+        #expect(arranged.important.isEmpty)
         #expect(arranged.rest.map(\.title) == ["가", "다", "마"])
+    }
+
+    @Test("중요한 할 일은 임박한 할 일 다음, 나머지 위. 임박하면 임박 묶음에 들어간다") func arrangeImportant() throws {
+        let store = TodoStore(container: try TodoStore.makeContainer(url: nil))
+        let items = ["가", "나", "다", "라", "마"].compactMap { store.add($0) }
+        store.setDueDate(items[0], to: day(11, 5), calendar: calendar)  // 가: 임박
+        store.setImportant(items[1], true)                              // 나: 중요, 임박 아님
+        store.setDueDate(items[2], to: day(11, 4), calendar: calendar)  // 다: 임박 + 중요
+        store.setImportant(items[2], true)
+        store.setImportant(items[4], true)                              // 마: 중요
+        let arranged = TodoDue.arrange(store.openItems(), now: now, days: 1, calendar: calendar)
+        #expect(arranged.soon.map(\.title) == ["다", "가"])
+        #expect(arranged.important.map(\.title) == ["나", "마"])
+        #expect(arranged.rest.map(\.title) == ["라"])
     }
 
     @Test("기한 표시: 올해는 월/일, 다른 해는 연도까지") func label() {

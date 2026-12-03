@@ -15,21 +15,26 @@ public enum TodoDue {
         return calendar.startOfDay(for: dueDate) <= limit
     }
 
-    /// 화면에 보여 줄 순서. 임박한 할 일을 기한이 빠른 것부터 맨 위에 모으고, 나머지는 받은 순서(끌어서 정한 순서) 그대로 둔다.
-    /// `items`는 끌어서 정한 순서대로 넘긴다
-    public static func arrange(_ items: [TodoItem], now: Date, days: Int, calendar: Calendar = .current) -> (soon: [TodoItem], rest: [TodoItem]) {
+    /// 화면에 보여 줄 순서. 임박한 할 일을 기한이 빠른 것부터 맨 위에 모으고, 그다음 중요한 할 일, 나머지 순이다.
+    /// 중요·나머지 묶음 안에서는 받은 순서(끌어서 정한 순서) 그대로 둔다. `items`는 끌어서 정한 순서대로 넘긴다
+    public static func arrange(
+        _ items: [TodoItem], now: Date, days: Int, calendar: Calendar = .current
+    ) -> (soon: [TodoItem], important: [TodoItem], rest: [TodoItem]) {
         var soon: [(offset: Int, item: TodoItem, due: Date)] = []
+        var important: [TodoItem] = []
         var rest: [TodoItem] = []
         for (offset, item) in items.enumerated() {
             if let due = item.dueDate, isSoon(due, now: now, days: days, calendar: calendar) {
                 soon.append((offset, item, due))
+            } else if item.isImportant {
+                important.append(item)
             } else {
                 rest.append(item)
             }
         }
         // 기한이 같으면 끌어서 정한 순서를 따른다
         soon.sort { ($0.due, $0.offset) < ($1.due, $1.offset) }
-        return (soon.map(\.item), rest)
+        return (soon.map(\.item), important, rest)
     }
 
     /// "11/7". 올해가 아니면 "2027/1/5"

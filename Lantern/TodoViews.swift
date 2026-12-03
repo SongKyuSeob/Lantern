@@ -129,10 +129,16 @@ struct TodoTab: View {
         )
     }
 
-    /// 화면 순서: 임박한 할 일(기한 순) 다음에 나머지(끌어서 정한 순서)
-    private var arrangedItems: (all: [TodoItem], soonCount: Int) {
+    /// 화면 순서: 임박한 할 일(기한 순) → 중요한 할 일 → 나머지. 중요·나머지는 끌어서 정한 순서
+    private var arrangedItems: (all: [TodoItem], soonCount: Int, importantCount: Int) {
         let arranged = TodoDue.arrange(openItems, now: Date(), days: soonDays)
-        return (arranged.soon + arranged.rest, arranged.soon.count)
+        return (arranged.soon + arranged.important + arranged.rest, arranged.soon.count, arranged.important.count)
+    }
+
+    /// 끌어서 옮길 수 있는 자리. 중요한 할 일은 중요 묶음 안에서, 나머지는 나머지 묶음 안에서만 움직인다
+    private func dragRange(at index: Int, in arranged: (all: [TodoItem], soonCount: Int, importantCount: Int)) -> ClosedRange<Int> {
+        let importantEnd = arranged.soonCount + arranged.importantCount
+        return index < importantEnd ? arranged.soonCount...(importantEnd - 1) : importantEnd...(arranged.all.count - 1)
     }
 
     private var doneHeader: some View {
@@ -174,21 +180,26 @@ struct TodoTab: View {
                 transaction.disablesAnimations = true
                 withTransaction(transaction) {
                     if source != target {
-                        // 놓은 자리에 원래 있던 할 일 앞으로 옮긴다 (끄는 줄을 뺀 목록 기준)
-                        let others = arrangedItems.all.filter { $0.id != item.id }
-                        store.move(item, before: target < others.count ? others[target] : nil)
+                        // 놓은 자리에 원래 있던 할 일 앞으로 옮긴다 (끄는 줄을 뺀 목록 기준).
+                        // 묶음 맨 끝에 놓으면 다음 묶음의 할 일 앞이 아니라 맨 뒤로 보낸다. 묶음 안 순서만 맞으면 되고,
+                        // 다른 묶음의 할 일은 저장 순서상 어디에 섞여 있을 수 있어서다
+                        let arranged = arrangedItems
+                        let others = arranged.all.filter { $0.id != item.id }
+                        let isLastInGroup = target == dragRange(at: source, in: arranged).upperBound
+                        store.move(item, before: !isLastInGroup && target < others.count ? others[target] : nil)
                     }
                     dragging = nil
                 }
             }
     }
 
-    /// 끄는 할 일의 원래 자리와 지금 놓으면 갈 자리. 임박한 할 일 칸 위로는 올라가지 않는다
+    /// 끄는 할 일의 원래 자리와 지금 놓으면 갈 자리. 자기 묶음(중요 / 나머지) 밖으로는 나가지 않는다
     private func dragTarget() -> (source: Int, target: Int)? {
         let arranged = arrangedItems
         guard let dragging, let source = arranged.all.firstIndex(where: { $0.id == dragging.id }) else { return nil }
         let target = source + Int((dragging.offset / Self.rowHeight).rounded())
-        return (source, min(max(target, arranged.soonCount), arranged.all.count - 1))
+        let range = dragRange(at: source, in: arranged)
+        return (source, min(max(target, range.lowerBound), range.upperBound))
     }
 
     /// 끄는 동안 다른 줄이 비켜 주는 거리
@@ -210,6 +221,7 @@ struct TodoTab: View {
 /// 오른쪽 클릭하면 메모 · 기한 · 이름 바꾸기 · 지우기 메뉴. 메모와 기한은 말풍선(`TodoNoteEditor`, `TodoDueEditor`)에서 고친다.
 /// 메모가 있으면 제목 옆 아이콘을 눌러 제목 전체와 메모를 펼쳐 본다 (읽기 전용, "편집"으로 말풍선).
 /// 기한이 있으면 오른쪽에 "11/7", 임박했거나 지났으면 주황색.
+/// 중요한 할 일은 왼쪽에 옅은 주황빛을 깔고 제목을 조금 굵게 한다 (끝내면 표시를 거둔다).
 /// 안 끝낸 할 일은 끌어서 순서를 바꾼다 (`TodoTab.reorderGesture`)
 private struct TodoRow: View {
     let item: TodoItem
@@ -227,6 +239,7 @@ private struct TodoRow: View {
     @AppStorage(TodoDue.soonDaysKey) private var soonDays = TodoDue.defaultSoonDays
 
     private var isExpanded: Bool { expandedID == item.id }
+    private var showsImportant: Bool { item.isImportant && !item.isDone }
 
     var body: some View {
         VStack(alignment: .leading, spacing: 0.scaled) {
@@ -296,6 +309,13 @@ private struct TodoRow: View {
         }
         .padding(.horizontal, 2.scaled)
         .contentShape(Rectangle())
+        .background(alignment: .topLeading) {
+            if showsImportant {
+                ImportantGlow()
+                    .frame(width: 150.scaled, height: TodoTab.rowHeight - 4.scaled)
+                    .offset(x: -4.scaled, y: 2.scaled)
+            }
+        }
         .background {
             if isDragged || isExpanded {
                 RoundedRectangle(cornerRadius: 6.scaled)
@@ -315,6 +335,11 @@ private struct TodoRow: View {
             }
             if item.dueDate != nil {
                 Button(String(localized: "기한 없애기")) { store.setDueDate(item, to: nil) }
+            }
+            if !item.isDone {
+                Button(item.isImportant ? String(localized: "중요 표시 빼기") : String(localized: "중요 표시")) {
+                    store.setImportant(item, !item.isImportant)
+                }
             }
             Button(String(localized: "이름 바꾸기")) { afterMenuCloses { editingID = item.id } }
             Divider()
@@ -341,9 +366,9 @@ private struct TodoRow: View {
         } else {
             // 펼치면 잘린 제목도 끝까지 보여 준다
             Text(item.title)
-                .font(.system(size: 12.5.scaled))
+                .font(.system(size: 12.5.scaled, weight: showsImportant ? .semibold : .regular))
                 .strikethrough(item.isDone, color: Theme.ink.opacity(0.35))
-                .foregroundStyle(Theme.ink.opacity(item.isDone ? 0.35 : 0.88))
+                .foregroundStyle(Theme.ink.opacity(item.isDone ? 0.35 : showsImportant ? 0.96 : 0.88))
                 .lineLimit(isExpanded ? nil : 1)
                 .truncationMode(.tail)
                 .fixedSize(horizontal: false, vertical: isExpanded)
@@ -437,7 +462,7 @@ private struct TodoRow: View {
 
 // MARK: - 평소 창
 
-/// 평소 창에 보이는 할 일: 고른 개수만큼(임박한 것 먼저), 더 있으면 "⋯ n more". 없으면 아무것도 그리지 않는다
+/// 평소 창에 보이는 할 일: 고른 개수만큼(임박한 것, 중요한 것 먼저), 더 있으면 "⋯ n more". 없으면 아무것도 그리지 않는다
 struct PassiveTodoList: View {
     @Query(
         filter: TodoItem.openPredicate,
@@ -459,7 +484,7 @@ struct PassiveTodoList: View {
 
     private func list(now: Date) -> some View {
         let arranged = TodoDue.arrange(openItems, now: now, days: soonDays)
-        let items = arranged.soon + arranged.rest
+        let items = arranged.soon + arranged.important + arranged.rest
         return VStack(alignment: .leading, spacing: 6.scaled) {
             Rectangle().fill(Theme.divider).frame(height: 1.scaled)
             ForEach(items.prefix(visibleCount)) { item in
@@ -468,8 +493,8 @@ struct PassiveTodoList: View {
                         .strokeBorder(Theme.ink.opacity(0.5), lineWidth: 1.1)
                         .frame(width: 9.scaled, height: 9.scaled)
                     Text(item.title)
-                        .font(.system(size: 11.5.scaled))
-                        .foregroundStyle(Theme.ink.opacity(0.85))
+                        .font(.system(size: 11.5.scaled, weight: item.isImportant ? .semibold : .regular))
+                        .foregroundStyle(Theme.ink.opacity(item.isImportant ? 0.96 : 0.85))
                         .lineLimit(1)
                         .truncationMode(.tail)
                     if let dueDate = item.dueDate {
@@ -479,6 +504,13 @@ struct PassiveTodoList: View {
                             .font(.system(size: 10.5.scaled, weight: isSoon ? .semibold : .regular))
                             .monospacedDigit()
                             .foregroundStyle(isSoon ? AnyShapeStyle(Theme.flameTextPassive) : AnyShapeStyle(Theme.ink.opacity(0.4)))
+                    }
+                }
+                .background(alignment: .leading) {
+                    if item.isImportant {
+                        ImportantGlow()
+                            .frame(width: 150.scaled, height: 16.scaled)
+                            .offset(x: -6.scaled)
                     }
                 }
             }
@@ -510,5 +542,14 @@ struct CollapsedTodoCount: View {
                 .foregroundStyle(Theme.ink.opacity(0.6))
                 .monospacedDigit()
         }
+    }
+}
+
+/// 중요 표시: 줄 왼쪽에서 오른쪽으로 사라지는 옅은 주황빛. 제목 뒤에 아무것도 붙이지 않아 제목 길이와 상관없다
+private struct ImportantGlow: View {
+    var body: some View {
+        LinearGradient(colors: [Theme.importantGlow, Theme.importantGlow.opacity(0)], startPoint: .leading, endPoint: .trailing)
+            .clipShape(RoundedRectangle(cornerRadius: 4.scaled))
+            .allowsHitTesting(false)
     }
 }

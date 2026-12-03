@@ -20,6 +20,8 @@ public final class TodoItem {
     public var note: String = ""
     /// 기한 (그날 0시). 없으면 `nil`
     public var dueDate: Date?
+    /// 중요 표시. 화면에서 임박한 할 일 다음, 나머지 위에 모아 옅은 주황빛을 깐다
+    public var isImportant: Bool = false
 
     /// 안 끝내고 지운 일
     public var isRemoved: Bool { !isDone && hiddenAt != nil }
@@ -47,7 +49,7 @@ public extension TodoItem {
 ///
 /// - 새 할 일은 안 끝낸 목록 맨 아래에 붙는다
 /// - 끝내면 줄이 그어져 완료 묶음으로 내려가고, 되돌리면 안 끝낸 목록 맨 아래로 돌아간다
-/// - 순서는 끌어서 바꾼다. 기한이 임박한 할 일은 화면에서 맨 위에 모아 보여 준다 (`TodoDue.arrange`)
+/// - 순서는 끌어서 바꾼다. 기한이 임박한 할 일, 그다음 중요한 할 일을 화면 위에 모아 보여 준다 (`TodoDue.arrange`)
 /// - 치운 할 일(`hiddenAt`)은 작은 창에서만 사라지고 기록에는 남는다
 @MainActor
 public final class TodoStore {
@@ -164,6 +166,12 @@ public final class TodoStore {
         let day = date.map { calendar.startOfDay(for: $0) }
         guard day != item.dueDate else { return }
         item.dueDate = day
+        save()
+    }
+
+    public func setImportant(_ item: TodoItem, _ isImportant: Bool) {
+        guard item.isImportant != isImportant else { return }
+        item.isImportant = isImportant
         save()
     }
 
