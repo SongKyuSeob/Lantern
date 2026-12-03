@@ -133,6 +133,15 @@ struct HistoryMarkdownTests {
         """)
     }
 
+    @Test("시간 정한 기한은 시각까지 쓴다") func dueTime() {
+        let day = History.days(
+            todos: [HistoryTodo(title: "배포", isDone: true, completedAt: date(29, 9), hiddenAt: nil, dueDate: date(30, 15, 5), dueHasTime: true)],
+            awake: [],
+            calendar: calendar
+        ).values.first!
+        #expect(History.markdown(for: day, calendar: calendar, language: .korean).contains("- [x] 배포 (기한 2026-10-30 15:05)\n"))
+    }
+
     @Test("중요한 할 일은 굵게") func important() {
         let day = History.days(
             todos: [
