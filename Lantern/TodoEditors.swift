@@ -64,30 +64,44 @@ struct TodoNoteEditor: View {
     }
 }
 
-/// 기한 고르기: 한 달 달력에서 날짜를 누르고 "정하기"
+/// 기한 고르기: 한 달 달력에서 날짜를 누르고, 필요하면 "시간 정하기"를 켜서 시각까지 고른 뒤 "정하기"
 struct TodoDueEditor: View {
     let title: String
     /// 지금 정해진 기한. 있으면 "기한 없애기"를 보여 준다
     let current: Date?
-    let onSave: (Date?) -> Void
+    let currentHasTime: Bool
+    /// 고른 기한과 시간을 정했는지. 기한을 없애면 `nil`
+    let onSave: (Date?, Bool) -> Void
     let onCancel: () -> Void
 
     @State private var selected: Date
     /// 보고 있는 달 (그달 아무 날)
     @State private var month: Date
+    @State private var hasTime: Bool
+    /// 고른 시각 (날짜는 `selected`를 쓰고 시·분만 쓴다)
+    @State private var time: Date
 
     private let calendar = Calendar.current
     private static var weekdays: [String] { History.weekdaySymbols() }
     private static let cellSize: CGFloat = 32
 
-    init(title: String, current: Date?, onSave: @escaping (Date?) -> Void, onCancel: @escaping () -> Void) {
+    init(
+        title: String, current: Date?, currentHasTime: Bool,
+        onSave: @escaping (Date?, Bool) -> Void, onCancel: @escaping () -> Void
+    ) {
         self.title = title
         self.current = current
+        self.currentHasTime = currentHasTime
         self.onSave = onSave
         self.onCancel = onCancel
-        let start = current ?? Calendar.current.startOfDay(for: Date())
+        let calendar = Calendar.current
+        let start = current.map { calendar.startOfDay(for: $0) } ?? calendar.startOfDay(for: Date())
         _selected = State(initialValue: start)
         _month = State(initialValue: start)
+        _hasTime = State(initialValue: current != nil && currentHasTime)
+        // 처음 켜면 오후 6시. 시간을 정해 둔 기한이면 그 시각
+        let defaultTime = calendar.date(bySettingHour: 18, minute: 0, second: 0, of: start) ?? start
+        _time = State(initialValue: currentHasTime ? current ?? defaultTime : defaultTime)
     }
 
     var body: some View {
@@ -121,13 +135,25 @@ struct TodoDueEditor: View {
                 Spacer()
             }
             HStack(spacing: 8) {
+                Toggle(String(localized: "시간 정하기"), isOn: $hasTime)
+                    .toggleStyle(.checkbox)
+                    .font(.system(size: 12))
+                Spacer()
+                if hasTime {
+                    DatePicker("", selection: $time, displayedComponents: .hourAndMinute)
+                        .labelsHidden()
+                        .controlSize(.small)
+                }
+            }
+            .frame(height: 22)
+            HStack(spacing: 8) {
                 if current != nil {
-                    Button(String(localized: "기한 없애기")) { onSave(nil) }
+                    Button(String(localized: "기한 없애기")) { onSave(nil, false) }
                 }
                 Spacer()
                 Button(String(localized: "취소"), action: onCancel)
                     .keyboardShortcut(.cancelAction)
-                Button(String(localized: "정하기")) { onSave(selected) }
+                Button(String(localized: "정하기")) { onSave(chosenDue, hasTime) }
                     .keyboardShortcut(.defaultAction)
                     .buttonStyle(.borderedProminent)
             }
@@ -187,6 +213,13 @@ struct TodoDueEditor: View {
         } else {
             Color.clear.frame(width: Self.cellSize, height: Self.cellSize)
         }
+    }
+
+    /// 고른 날짜에 고른 시·분을 붙인다 (시간을 안 정했으면 그날 0시)
+    private var chosenDue: Date {
+        guard hasTime else { return selected }
+        let parts = calendar.dateComponents([.hour, .minute], from: time)
+        return calendar.date(bySettingHour: parts.hour ?? 0, minute: parts.minute ?? 0, second: 0, of: selected) ?? selected
     }
 
     /// 요일 이름을 달력의 주 시작 요일에 맞춰 돌린다

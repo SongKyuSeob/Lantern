@@ -64,7 +64,7 @@ struct HistoryView: View {
 
     private var days: [Date: HistoryDay] {
         History.days(
-            todos: todos.map { HistoryTodo(title: $0.title, isDone: $0.isDone, completedAt: $0.completedAt, hiddenAt: $0.hiddenAt, note: $0.note, dueDate: $0.dueDate, isImportant: $0.isImportant) },
+            todos: todos.map { HistoryTodo(title: $0.title, isDone: $0.isDone, completedAt: $0.completedAt, hiddenAt: $0.hiddenAt, note: $0.note, dueDate: $0.dueDate, isImportant: $0.isImportant, dueHasTime: $0.dueHasTime) },
             awake: records.map { HistoryAwake(startedAt: $0.startedAt, endedAt: $0.endedAt, optionLabel: $0.optionLabel, usedLidMode: $0.usedLidMode) }
         )
     }
@@ -372,7 +372,7 @@ private struct HistoryDayDetail: View {
                         .strikethrough(strike)
                         .foregroundStyle(strike ? .secondary : .primary)
                     if let dueDate = todo.dueDate {
-                        Text(String(localized: "기한 ") + TodoDue.label(dueDate, now: Date()))
+                        Text(String(localized: "기한 ") + TodoDue.label(dueDate, now: Date()) + (todo.dueHasTime ? " " + History.clock(dueDate) : ""))
                             .font(.caption)
                             .foregroundStyle(.secondary)
                     }

@@ -300,8 +300,8 @@ private struct TodoRow: View {
             }
         }
         .popover(isPresented: isPresented($dueEditingID), arrowEdge: .leading) {
-            TodoDueEditor(title: item.title, current: item.dueDate) { date in
-                store.setDueDate(item, to: date)
+            TodoDueEditor(title: item.title, current: item.dueDate, currentHasTime: item.dueHasTime) { date, hasTime in
+                store.setDueDate(item, to: date, hasTime: hasTime)
                 dueEditingID = nil
             } onCancel: {
                 dueEditingID = nil
@@ -416,12 +416,12 @@ private struct TodoRow: View {
     private func dueLabel(_ dueDate: Date) -> some View {
         let now = Date()
         let isSoon = !item.isDone && TodoDue.isSoon(dueDate, now: now, days: soonDays)
-        return Text(TodoDue.label(dueDate, now: now))
+        return Text(TodoDue.label(dueDate, hasTime: item.dueHasTime, now: now))
             .font(.system(size: 10.5.scaled, weight: isSoon ? .semibold : .regular))
             .monospacedDigit()
             .foregroundStyle(isSoon ? AnyShapeStyle(Theme.flame) : AnyShapeStyle(Theme.ink.opacity(item.isDone ? 0.25 : 0.4)))
             .frame(height: TodoTab.rowHeight)
-            .help(String(localized: "기한 ") + History.dateTitle(dueDate))
+            .help(String(localized: "기한 ") + dueHelpText(dueDate, hasTime: item.dueHasTime))
     }
 
     @ViewBuilder
@@ -500,7 +500,7 @@ struct PassiveTodoList: View {
                     if let dueDate = item.dueDate {
                         Spacer(minLength: 4.scaled)
                         let isSoon = TodoDue.isSoon(dueDate, now: now, days: soonDays)
-                        Text(TodoDue.label(dueDate, now: now))
+                        Text(TodoDue.label(dueDate, hasTime: item.dueHasTime, now: now))
                             .font(.system(size: 10.5.scaled, weight: isSoon ? .semibold : .regular))
                             .monospacedDigit()
                             .foregroundStyle(isSoon ? AnyShapeStyle(Theme.flameTextPassive) : AnyShapeStyle(Theme.ink.opacity(0.4)))
@@ -552,4 +552,9 @@ private struct ImportantGlow: View {
             .clipShape(RoundedRectangle(cornerRadius: 4.scaled))
             .allowsHitTesting(false)
     }
+}
+
+/// 기한에 마우스를 올리면 보이는 글자: "2026-12-01 (화)", 시간을 정했으면 "2026-12-01 (화) 오전 10:00"
+func dueHelpText(_ dueDate: Date, hasTime: Bool) -> String {
+    hasTime ? History.dateTitle(dueDate) + " " + History.clock(dueDate) : History.dateTitle(dueDate)
 }

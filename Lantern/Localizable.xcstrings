@@ -2413,6 +2413,22 @@
         }
       }
     },
+    "시간 정하기": {
+      "localizations": {
+        "en": {
+          "stringUnit": {
+            "state": "translated",
+            "value": "Set Time"
+          }
+        },
+        "ko": {
+          "stringUnit": {
+            "state": "translated",
+            "value": "시간 정하기"
+          }
+        }
+      }
+    },
     "시스템 설정 따르기": {
       "localizations": {
         "en": {
