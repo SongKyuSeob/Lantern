@@ -133,6 +133,20 @@ struct HistoryMarkdownTests {
         """)
     }
 
+    @Test("중요한 할 일은 굵게") func important() {
+        let day = History.days(
+            todos: [
+                HistoryTodo(title: "배포", isDone: true, completedAt: date(29, 9), hiddenAt: nil, isImportant: true),
+                HistoryTodo(title: "취소", isDone: false, completedAt: nil, hiddenAt: date(29, 10), isImportant: true),
+            ],
+            awake: [],
+            calendar: calendar
+        ).values.first!
+        let markdown = History.markdown(for: day, calendar: calendar, language: .korean)
+        #expect(markdown.contains("- [x] **배포**\n"))
+        #expect(markdown.contains("- [ ] ~~**취소**~~\n"))
+    }
+
     @Test("메모는 할 일 아래 들여쓴 목록으로 붙인다") func notes() {
         let day = History.days(
             todos: [HistoryTodo(title: "로그인 화면", isDone: true, completedAt: date(29, 9), hiddenAt: nil, note: "토큰은 그대로\n\n  UI만 나누기 ")],
