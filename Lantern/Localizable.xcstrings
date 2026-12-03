@@ -337,6 +337,22 @@
         }
       }
     },
+    "+를 누르거나, 펼친 창 루틴 칸의 \"루틴 추가\"로 넣어요": {
+      "localizations": {
+        "en": {
+          "stringUnit": {
+            "state": "translated",
+            "value": "Press + or use \"Add Routine\" in the expanded window"
+          }
+        },
+        "ko": {
+          "stringUnit": {
+            "state": "translated",
+            "value": "+를 누르거나, 펼친 창 루틴 칸의 \"루틴 추가\"로 넣어요"
+          }
+        }
+      }
+    },
     "1분 안에 다시 일하면 이어져요": {
       "localizations": {
         "en": {
@@ -1373,18 +1389,18 @@
         }
       }
     },
-    "나머지 할 일은 개수만 보여요. 펼친 창에는 늘 전부 보여요.": {
+    "나머지 할 일은 개수만 보여요. 루틴은 지금 할 루틴과 진행도를 한 줄로 보여 주고, 오늘 할 루틴이 없으면 안 보여요. 펼친 창의 ⋯ 메뉴에서도 바꿀 수 있어요.": {
       "localizations": {
         "en": {
           "stringUnit": {
             "state": "translated",
-            "value": "Other to-dos show as a count. The expanded window always shows them all."
+            "value": "Other to-dos show only as a count. Routines show the one to do now and your progress in one line, and stay hidden when there's nothing for today. You can also change this from the ⋯ menu in the expanded window."
           }
         },
         "ko": {
           "stringUnit": {
             "state": "translated",
-            "value": "나머지 할 일은 개수만 보여요. 펼친 창에는 늘 전부 보여요."
+            "value": "나머지 할 일은 개수만 보여요. 루틴은 지금 할 루틴과 진행도를 한 줄로 보여 주고, 오늘 할 루틴이 없으면 안 보여요. 펼친 창의 ⋯ 메뉴에서도 바꿀 수 있어요."
           }
         }
       }
@@ -1885,6 +1901,118 @@
         }
       }
     },
+    "루틴": {
+      "localizations": {
+        "en": {
+          "stringUnit": {
+            "state": "translated",
+            "value": "Routines"
+          }
+        },
+        "ko": {
+          "stringUnit": {
+            "state": "translated",
+            "value": "루틴"
+          }
+        }
+      }
+    },
+    "루틴 %lld/%lld": {
+      "localizations": {
+        "en": {
+          "stringUnit": {
+            "state": "translated",
+            "value": "Routines %1$lld/%2$lld"
+          }
+        },
+        "ko": {
+          "stringUnit": {
+            "state": "translated",
+            "value": "루틴 %1$lld/%2$lld"
+          }
+        }
+      }
+    },
+    "루틴 다 했어요": {
+      "localizations": {
+        "en": {
+          "stringUnit": {
+            "state": "translated",
+            "value": "All routines done"
+          }
+        },
+        "ko": {
+          "stringUnit": {
+            "state": "translated",
+            "value": "루틴 다 했어요"
+          }
+        }
+      }
+    },
+    "루틴 메뉴": {
+      "localizations": {
+        "en": {
+          "stringUnit": {
+            "state": "translated",
+            "value": "Routine options"
+          }
+        },
+        "ko": {
+          "stringUnit": {
+            "state": "translated",
+            "value": "루틴 메뉴"
+          }
+        }
+      }
+    },
+    "루틴 설정 열기…": {
+      "localizations": {
+        "en": {
+          "stringUnit": {
+            "state": "translated",
+            "value": "Open Routine Settings…"
+          }
+        },
+        "ko": {
+          "stringUnit": {
+            "state": "translated",
+            "value": "루틴 설정 열기…"
+          }
+        }
+      }
+    },
+    "루틴 이름": {
+      "localizations": {
+        "en": {
+          "stringUnit": {
+            "state": "translated",
+            "value": "Routine name"
+          }
+        },
+        "ko": {
+          "stringUnit": {
+            "state": "translated",
+            "value": "루틴 이름"
+          }
+        }
+      }
+    },
+    "루틴 추가": {
+      "localizations": {
+        "en": {
+          "stringUnit": {
+            "state": "translated",
+            "value": "Add Routine"
+          }
+        },
+        "ko": {
+          "stringUnit": {
+            "state": "translated",
+            "value": "루틴 추가"
+          }
+        }
+      }
+    },
     "릴리스 노트 쓰기": {
       "localizations": {
         "en": {
@@ -2077,6 +2205,38 @@
         }
       }
     },
+    "물 마시기": {
+      "localizations": {
+        "en": {
+          "stringUnit": {
+            "state": "translated",
+            "value": "Drink water"
+          }
+        },
+        "ko": {
+          "stringUnit": {
+            "state": "translated",
+            "value": "물 마시기"
+          }
+        }
+      }
+    },
+    "반복할 요일": {
+      "localizations": {
+        "en": {
+          "stringUnit": {
+            "state": "translated",
+            "value": "Repeat on"
+          }
+        },
+        "ko": {
+          "stringUnit": {
+            "state": "translated",
+            "value": "반복할 요일"
+          }
+        }
+      }
+    },
     "배터리": {
       "localizations": {
         "en": {
@@ -2217,6 +2377,22 @@
           "stringUnit": {
             "state": "translated",
             "value": "사용자 이름에 쓸 수 없는 글자가 있어 설치할 수 없어요."
+          }
+        }
+      }
+    },
+    "새 루틴": {
+      "localizations": {
+        "en": {
+          "stringUnit": {
+            "state": "translated",
+            "value": "New Routine"
+          }
+        },
+        "ko": {
+          "stringUnit": {
+            "state": "translated",
+            "value": "새 루틴"
           }
         }
       }
@@ -2381,6 +2557,22 @@
         }
       }
     },
+    "스트레칭": {
+      "localizations": {
+        "en": {
+          "stringUnit": {
+            "state": "translated",
+            "value": "Stretch"
+          }
+        },
+        "ko": {
+          "stringUnit": {
+            "state": "translated",
+            "value": "스트레칭"
+          }
+        }
+      }
+    },
     "시각": {
       "localizations": {
         "en": {
@@ -2489,6 +2681,22 @@
           "stringUnit": {
             "state": "translated",
             "value": "시작"
+          }
+        }
+      }
+    },
+    "아직 루틴이 없어요": {
+      "localizations": {
+        "en": {
+          "stringUnit": {
+            "state": "translated",
+            "value": "No routines yet"
+          }
+        },
+        "ko": {
+          "stringUnit": {
+            "state": "translated",
+            "value": "아직 루틴이 없어요"
           }
         }
       }
@@ -2829,6 +3037,22 @@
         }
       }
     },
+    "영어 단어 20개": {
+      "localizations": {
+        "en": {
+          "stringUnit": {
+            "state": "translated",
+            "value": "Learn 20 words"
+          }
+        },
+        "ko": {
+          "stringUnit": {
+            "state": "translated",
+            "value": "영어 단어 20개"
+          }
+        }
+      }
+    },
     "오늘": {
       "localizations": {
         "en": {
@@ -2841,6 +3065,38 @@
           "stringUnit": {
             "state": "translated",
             "value": "오늘"
+          }
+        }
+      }
+    },
+    "오늘 했어요": {
+      "localizations": {
+        "en": {
+          "stringUnit": {
+            "state": "translated",
+            "value": "Done today"
+          }
+        },
+        "ko": {
+          "stringUnit": {
+            "state": "translated",
+            "value": "오늘 했어요"
+          }
+        }
+      }
+    },
+    "오늘은 루틴이 없어요": {
+      "localizations": {
+        "en": {
+          "stringUnit": {
+            "state": "translated",
+            "value": "No routines today"
+          }
+        },
+        "ko": {
+          "stringUnit": {
+            "state": "translated",
+            "value": "오늘은 루틴이 없어요"
           }
         }
       }
@@ -2889,6 +3145,70 @@
           "stringUnit": {
             "state": "translated",
             "value": "외장 모니터 없음"
+          }
+        }
+      }
+    },
+    "요일": {
+      "localizations": {
+        "en": {
+          "stringUnit": {
+            "state": "translated",
+            "value": "Repeat"
+          }
+        },
+        "ko": {
+          "stringUnit": {
+            "state": "translated",
+            "value": "요일"
+          }
+        }
+      }
+    },
+    "요일 고르기…": {
+      "localizations": {
+        "en": {
+          "stringUnit": {
+            "state": "translated",
+            "value": "Choose Days…"
+          }
+        },
+        "ko": {
+          "stringUnit": {
+            "state": "translated",
+            "value": "요일 고르기…"
+          }
+        }
+      }
+    },
+    "요일은 오른쪽 클릭이나 설정 → 루틴에서 바꿔요": {
+      "localizations": {
+        "en": {
+          "stringUnit": {
+            "state": "translated",
+            "value": "Change the days by right-clicking or in Settings → Routines"
+          }
+        },
+        "ko": {
+          "stringUnit": {
+            "state": "translated",
+            "value": "요일은 오른쪽 클릭이나 설정 → 루틴에서 바꿔요"
+          }
+        }
+      }
+    },
+    "위에서부터 차례로 평소 창에 '지금 할 루틴'으로 보여요. 끌어서 순서를 바꿔요.\n지운 루틴의 지난 기록은 남아요.": {
+      "localizations": {
+        "en": {
+          "stringUnit": {
+            "state": "translated",
+            "value": "From the top, each routine shows in the summary window as the one to do now. Drag to reorder.\nPast records of deleted routines are kept."
+          }
+        },
+        "ko": {
+          "stringUnit": {
+            "state": "translated",
+            "value": "위에서부터 차례로 평소 창에 '지금 할 루틴'으로 보여요. 끌어서 순서를 바꿔요.\n지운 루틴의 지난 기록은 남아요."
           }
         }
       }
@@ -2985,6 +3305,22 @@
           "stringUnit": {
             "state": "translated",
             "value": "이전 해"
+          }
+        }
+      }
+    },
+    "일기 쓰기": {
+      "localizations": {
+        "en": {
+          "stringUnit": {
+            "state": "translated",
+            "value": "Write a journal"
+          }
+        },
+        "ko": {
+          "stringUnit": {
+            "state": "translated",
+            "value": "일기 쓰기"
           }
         }
       }
@@ -3693,6 +4029,22 @@
         }
       }
     },
+    "평소 창에 보이기": {
+      "localizations": {
+        "en": {
+          "stringUnit": {
+            "state": "translated",
+            "value": "Show in Summary Window"
+          }
+        },
+        "ko": {
+          "stringUnit": {
+            "state": "translated",
+            "value": "평소 창에 보이기"
+          }
+        }
+      }
+    },
     "평소 창에 보일 것": {
       "localizations": {
         "en": {
@@ -3813,6 +4165,22 @@
           "stringUnit": {
             "state": "translated",
             "value": "할 일 검색"
+          }
+        }
+      }
+    },
+    "할 일 메뉴": {
+      "localizations": {
+        "en": {
+          "stringUnit": {
+            "state": "translated",
+            "value": "To-do options"
+          }
+        },
+        "ko": {
+          "stringUnit": {
+            "state": "translated",
+            "value": "할 일 메뉴"
           }
         }
       }

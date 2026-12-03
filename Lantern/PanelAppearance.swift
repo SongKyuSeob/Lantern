@@ -72,6 +72,8 @@ enum PassiveSections {
     static let todoCountKey = "panel.todoCount"
     static let todoCountRange = 1...5
     static let defaultTodoCount = 3
+    /// 루틴 한 줄. 오늘 할 루틴이 없으면 켜 둬도 안 보인다
+    static let showsRoutinesKey = "panel.showsRoutines"
 
     static func clampedTodoCount(_ value: Int) -> Int {
         min(max(value, todoCountRange.lowerBound), todoCountRange.upperBound)
