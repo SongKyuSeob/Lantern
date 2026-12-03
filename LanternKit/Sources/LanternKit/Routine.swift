@@ -227,8 +227,9 @@ public extension TodoStore {
         saveRoutines()
     }
 
-    /// `anchor` 바로 앞으로 옮긴다. `anchor`가 `nil`이면 맨 뒤로
+    /// `anchor` 바로 앞으로 옮긴다. `anchor`가 `nil`이면 맨 뒤로. 자기 앞으로 옮기면 그대로 둔다
     func moveRoutine(_ routine: Routine, before anchor: Routine?) {
+        guard anchor?.id != routine.id else { return }
         var list = routines().filter { $0.id != routine.id }
         let index = anchor.flatMap { anchor in list.firstIndex { $0.id == anchor.id } } ?? list.count
         list.insert(routine, at: index)

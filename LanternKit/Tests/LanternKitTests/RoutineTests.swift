@@ -115,6 +115,9 @@ struct RoutineTests {
         #expect(store.routines().map(\.title) == ["다", "가", "나"])
         store.moveRoutine(routines[2], before: nil)
         #expect(store.routines().map(\.title) == ["가", "나", "다"])
+        // 자기 앞으로 옮기면 그대로 (맨 뒤로 가지 않는다)
+        store.moveRoutine(routines[0], before: routines[0])
+        #expect(store.routines().map(\.title) == ["가", "나", "다"])
     }
 
     @Test("이름·요일 바꾸기. 빈 이름·빈 요일은 무시") func edit() throws {
