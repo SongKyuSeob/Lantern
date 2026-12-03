@@ -86,6 +86,18 @@
 | 이름 바꾸기 | Rename |
 | 기록 › | History › |
 
+### 루틴
+
+| 한국어 | 영어 |
+|---|---|
+| 루틴 (묶음·설정 탭) / 루틴 2/4 (접힌 바) | Routines / Routines 2/4 |
+| 루틴 추가 / 새 루틴 / 루틴 이름 (빈 칸 안내) | Add Routine / New Routine / Routine name |
+| 매일 / 평일 / 주말 / 월·수·금 | Every Day / Weekdays / Weekends / Mon·Wed·Fri |
+| 요일 ▸ / 요일 고르기… / 반복할 요일 | Repeat ▸ / Choose Days… / Repeat on |
+| 오늘 했어요 (동그라미 도움말) | Done today |
+| 루틴 다 했어요 / 오늘은 루틴이 없어요 / 아직 루틴이 없어요 | All routines done / No routines today / No routines yet |
+| 평소 창에 보이기 / 루틴 설정 열기… (⋯ 메뉴) | Show in Summary Window / Open Routine Settings… |
+
 ### 업데이트
 
 | 한국어 | 영어 |

@@ -59,13 +59,16 @@ private struct ActivePanel: View {
     let updates: UpdateController
     let openSettings: () -> Void
     let openHistory: () -> Void
+    @State private var isHoveringHeader = false
+    @AppStorage(PassiveSections.showsTodosKey) private var showsTodos = true
+    @AppStorage(PassiveSections.todoCountKey) private var todoCount = PassiveSections.defaultTodoCount
 
     var body: some View {
         VStack(alignment: .leading, spacing: 10.scaled) {
             header
             switch state.tab {
             case .awake: AwakeTab(awake: awake, power: power, state: state, lidMode: lidMode, safety: safety, agents: agents, openSettings: openSettings)
-            case .todo: TodoTab(store: todoStore, state: state, openHistory: openHistory)
+            case .todo: TodoTab(store: todoStore, state: state, openHistory: openHistory, openSettings: openSettings)
             }
         }
         .padding(.horizontal, 12.scaled)
@@ -93,7 +96,11 @@ private struct ActivePanel: View {
                     updates.checkForUpdates()
                 }
             }
+            if state.tab == .todo {
+                todoMenu
+            }
         }
+        .onHover { isHoveringHeader = $0 }
         // 탭 줄을 끌면 창을 옮긴다. 놓으면 그 화면의 가장 가까운 모서리에 붙는다
         .contentShape(Rectangle())
         .gesture(
@@ -104,6 +111,35 @@ private struct ActivePanel: View {
     }
 
     private static var moveHelp: String { String(localized: "끌어서 다른 모서리나 화면으로 옮길 수 있어요") }
+
+    /// 할 일 탭 줄 오른쪽 ⋯: 평소 창에 할 일을 보일지, 몇 개 보일지 (설정 → 일반과 같은 값).
+    /// 마우스를 올릴 때만 보이고, 메뉴를 연 채 마우스가 빠져도 사라지지 않게 투명하게만 숨긴다
+    private var todoMenu: some View {
+        Menu {
+            Toggle(String(localized: "평소 창에 보이기"), isOn: $showsTodos)
+            Picker(String(localized: "보일 개수"), selection: Binding(
+                get: { PassiveSections.clampedTodoCount(todoCount) },
+                set: { todoCount = $0 }
+            )) {
+                ForEach(PassiveSections.todoCountRange, id: \.self) { count in
+                    Text(String(localized: "\(count)개")).tag(count)
+                }
+            }
+            .disabled(!showsTodos)
+        } label: {
+            Image(systemName: "ellipsis")
+                .font(.system(size: 10.scaled, weight: .bold))
+                .foregroundStyle(Theme.ink.opacity(0.6))
+                .frame(width: 22.scaled, height: 18.scaled)
+                .background(RoundedRectangle(cornerRadius: 5.scaled).fill(Theme.fillTrack))
+        }
+        .menuStyle(.button)
+        .buttonStyle(.plain)
+        .menuIndicator(.hidden)
+        .fixedSize()
+        .opacity(isHoveringHeader ? 1 : 0)
+        .help(String(localized: "할 일 메뉴"))
+    }
 }
 
 private struct AwakeTab: View {
@@ -494,6 +530,7 @@ private struct PassiveSummary: View {
             if showsTodos {
                 PassiveTodoList()
             }
+            PassiveRoutineLine()
         }
         .shadow(color: Theme.textShadow, radius: 1.5, y: 1)
         .padding(.horizontal, 12.scaled)
@@ -563,6 +600,7 @@ private struct CollapsedBar: View {
             }
             Spacer()
             CollapsedTodoCount()
+            CollapsedRoutineCount()
             // 새 버전이 있으면 작은 파란 점만 둔다. 펼치면 헤더 알약에서 설치한다
             if updates.availableVersion != nil {
                 Circle().fill(Theme.primary).frame(width: 6.scaled, height: 6.scaled)

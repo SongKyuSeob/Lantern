@@ -43,6 +43,23 @@ enum DemoData {
             context.insert(item)
         }
 
+        // 루틴: 넷 중 둘은 오늘 했다. 하나는 요일을 골라 두되 오늘이 들어가게 해서 무슨 요일에 그려도 넷이 보인다
+        let todayWeekday = calendar.component(.weekday, from: now)
+        let picked: RoutineWeekdays = [RoutineWeekdays(weekday: todayWeekday), RoutineWeekdays(weekday: todayWeekday == 2 ? 4 : 2)]
+        let routines: [(String, RoutineWeekdays, Bool)] = [
+            (String(localized: "영어 단어 20개"), .everyday, false),
+            (String(localized: "일기 쓰기"), .everyday, false),
+            (String(localized: "물 마시기"), .everyday, true),
+            (String(localized: "스트레칭"), picked, true),
+        ]
+        for (index, (title, days, done)) in routines.enumerated() {
+            let routine = Routine(title: title, order: Double(index), weekdays: days, createdAt: now.addingTimeInterval(-86_400 * 30))
+            context.insert(routine)
+            if done {
+                context.insert(RoutineCheck(routineID: routine.id, day: calendar.startOfDay(for: now), checkedAt: now.addingTimeInterval(-3600)))
+            }
+        }
+
         // 지난 기록: 날마다 끝낸 일·깨어 있기를 조금씩 (같은 결과가 나오게 고정된 난수)
         var random = SeededRandom(seed: 7)
         let pastTitles = String(localized: "API 응답 캐싱|단위 테스트 보강|접근성 라벨 점검|빌드 설정 정리|푸시 알림 문구 수정|메모리 누수 확인|설정 화면 개편|앱스토어 스크린샷 교체|오프라인 모드 점검|로그 정리").split(separator: "|").map(String.init)

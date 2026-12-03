@@ -62,9 +62,9 @@ public final class TodoStore {
         self.container = container
     }
 
-    /// 랜턴이 저장하는 모든 것(할 일, 깨어 있기 기록). `url`이 `nil`이면 메모리에만 둔다 (테스트용)
+    /// 랜턴이 저장하는 모든 것(할 일, 깨어 있기 기록, 루틴). `url`이 `nil`이면 메모리에만 둔다 (테스트용)
     public static func makeContainer(url: URL?) throws -> ModelContainer {
-        let schema = Schema([TodoItem.self, AwakeRecord.self])
+        let schema = Schema([TodoItem.self, AwakeRecord.self, Routine.self, RoutineCheck.self])
         let configuration = if let url {
             ModelConfiguration("Lantern", schema: schema, url: url)
         } else {

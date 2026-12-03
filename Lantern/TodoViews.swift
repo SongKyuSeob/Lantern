@@ -9,6 +9,7 @@ struct TodoTab: View {
     let store: TodoStore
     @Bindable var state: PanelState
     let openHistory: () -> Void
+    let openSettings: () -> Void
 
     @Query(
         filter: TodoItem.openPredicate,
@@ -30,6 +31,8 @@ struct TodoTab: View {
     @AppStorage(TodoDue.soonDaysKey) private var soonDays = TodoDue.defaultSoonDays
     /// 끌고 있는 할 일과 끈 거리(위아래)
     @State private var dragging: (id: UUID, offset: CGFloat)?
+    /// 루틴 이름을 적는 중
+    @State private var isEditingRoutine = false
 
     /// 이보다 많으면 목록을 스크롤한다
     private static let maxVisibleRows = 8
@@ -47,6 +50,7 @@ struct TodoTab: View {
             } else {
                 list
             }
+            RoutineSection(store: store, isEditing: $isEditingRoutine, openSettings: openSettings)
             HStack {
                 Spacer()
                 Button(String(localized: "기록 ›"), action: openHistory)
@@ -62,6 +66,7 @@ struct TodoTab: View {
         .onChange(of: editingID) { syncEditingState() }
         .onChange(of: noteEditingID) { syncEditingState() }
         .onChange(of: dueEditingID) { syncEditingState() }
+        .onChange(of: isEditingRoutine) { syncEditingState() }
         // 창이 평소 상태로 바뀌거나 탭을 옮겨 이 화면이 사라지면 입력 중 표시를 푼다 (Esc·10초 무조작이 다시 동작하게)
         .onDisappear { state.isEditingText = false }
     }
@@ -214,6 +219,7 @@ struct TodoTab: View {
     /// 메뉴·말풍선이 닫히면 창이 첫 입력 칸("할 일 추가")에 포커스를 돌려주므로, 그 칸은 글을 적었을 때만 입력 중으로 본다
     private func syncEditingState() {
         state.isEditingText = (isAdding && !state.todoDraft.isEmpty) || editingID != nil || noteEditingID != nil || dueEditingID != nil
+            || isEditingRoutine
     }
 }
 

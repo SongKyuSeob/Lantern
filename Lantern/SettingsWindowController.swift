@@ -15,6 +15,7 @@ final class SettingsWindowController {
     private let loginItem: LoginItemController
     private let updates: UpdateController
     private let panelState: PanelState
+    private let todoStore: TodoStore
     private var window: NSWindow?
 
     init(
@@ -25,9 +26,11 @@ final class SettingsWindowController {
         shortcuts: GlobalShortcutController,
         loginItem: LoginItemController,
         updates: UpdateController,
-        panelState: PanelState
+        panelState: PanelState,
+        todoStore: TodoStore
     ) {
         self.panelState = panelState
+        self.todoStore = todoStore
         self.shortcuts = shortcuts
         self.updates = updates
         self.loginItem = loginItem
@@ -41,7 +44,7 @@ final class SettingsWindowController {
         if window == nil {
             let host = NSHostingController(rootView: SettingsView(
                 lidMode: lidMode, safety: safety, agentHooks: agentHooks, agentMonitor: agentMonitor,
-                shortcuts: shortcuts, loginItem: loginItem, updates: updates, panelState: panelState
+                shortcuts: shortcuts, loginItem: loginItem, updates: updates, panelState: panelState, todoStore: todoStore
             ))
             let window = NSWindow(contentViewController: host)
             window.title = String(localized: "랜턴 설정")
@@ -102,22 +105,25 @@ struct SettingsView: View {
     let loginItem: LoginItemController
     let updates: UpdateController
     let panelState: PanelState
+    let todoStore: TodoStore
 
     private var lidModeSetup: LidModeSetup { lidMode.setup }
 
     enum Tab: String, CaseIterable {
-        case general, agents, power
+        case general, routines, agents, power
 
         var title: String {
             switch self {
             case .general: String(localized: "일반")
+            case .routines: String(localized: "루틴")
             case .agents: String(localized: "에이전트")
             case .power: String(localized: "전원")
             }
         }
     }
 
-    @AppStorage("settings.tab") private var tab: Tab = .general
+    static let tabKey = "settings.tab"
+    @AppStorage(SettingsView.tabKey) private var tab: Tab = .general
 
     /// 내용이 늘어나도 창이 화면 밖으로 넘치지 않게 탭으로 나누고, 탭 안은 스크롤된다.
     /// 기본 TabView는 테두리가 창 가장자리와 어긋나게 그려져서, 위쪽 세그먼트 + 아래 Form으로 만든다
@@ -141,6 +147,9 @@ struct SettingsView: View {
                     ShortcutSection(shortcuts: shortcuts)
                 }
                 .formStyle(.grouped)
+            case .routines:
+                RoutineSettingsForm(store: todoStore)
+                    .modelContainer(todoStore.container)
             case .agents:
                 Form {
                     AgentSection(agentHooks: agentHooks, agentMonitor: agentMonitor)
@@ -444,6 +453,7 @@ private struct GeneralSection: View {
     @AppStorage(PanelSize.key) private var panelSize: PanelSize = .standard
     @AppStorage(PassiveSections.showsTodosKey) private var showsTodos = true
     @AppStorage(PassiveSections.todoCountKey) private var todoCount = PassiveSections.defaultTodoCount
+    @AppStorage(PassiveSections.showsRoutinesKey) private var showsRoutines = true
 
     var body: some View {
         Section {
@@ -531,10 +541,11 @@ private struct GeneralSection: View {
                 }
             }
             .disabled(!showsTodos)
+            Toggle(String(localized: "루틴"), isOn: $showsRoutines)
         } header: {
             Text(String(localized: "평소 창에 보일 것"))
         } footer: {
-            Text(String(localized: "나머지 할 일은 개수만 보여요. 펼친 창에는 늘 전부 보여요."))
+            Text(String(localized: "나머지 할 일은 개수만 보여요. 루틴은 지금 할 루틴과 진행도를 한 줄로 보여 주고, 오늘 할 루틴이 없으면 안 보여요. 펼친 창의 ⋯ 메뉴에서도 바꿀 수 있어요."))
                 .font(.callout)
                 .foregroundStyle(.secondary)
         }

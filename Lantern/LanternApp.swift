@@ -39,7 +39,7 @@ final class AppDelegate: NSObject, NSApplicationDelegate {
     private lazy var safety = SafetyController(awake: awake, power: power, lidMode: lidMode)
     private lazy var settings = SettingsWindowController(
         lidMode: lidMode, safety: safety, agentHooks: agentHooks, agentMonitor: agentMonitor,
-        shortcuts: shortcuts, loginItem: loginItem, updates: updates, panelState: panelState
+        shortcuts: shortcuts, loginItem: loginItem, updates: updates, panelState: panelState, todoStore: todoStore
     )
     private lazy var history = HistoryWindowController(todoStore: todoStore)
     private var panel: FloatingPanelController?
@@ -222,11 +222,11 @@ final class AppDelegate: NSObject, NSApplicationDelegate {
                 HistoryView().modelContainer(store.container).frame(height: 640)
             }
             for tab in SettingsView.Tab.allCases {
-                defaults.set(tab.rawValue, forKey: "settings.tab")
+                defaults.set(tab.rawValue, forKey: SettingsView.tabKey)
                 render("settings-\(tab.rawValue)", width: 520, background: .windowBackgroundColor) {
                     SettingsView(
                         lidMode: lidMode, safety: safety, agentHooks: agentHooks, agentMonitor: agentMonitor,
-                        shortcuts: shortcuts, loginItem: loginItem, updates: updates, panelState: state
+                        shortcuts: shortcuts, loginItem: loginItem, updates: updates, panelState: state, todoStore: store
                     )
                     .frame(height: 620)
                 }
