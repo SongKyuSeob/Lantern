@@ -28,6 +28,8 @@ enum DemoData {
             // 기한: 하나는 내일(임박), 하나는 다음 주
             if index == 2 { item.dueDate = calendar.date(byAdding: .day, value: 1, to: calendar.startOfDay(for: now)) }
             if index == 3 { item.dueDate = calendar.date(byAdding: .day, value: 8, to: calendar.startOfDay(for: now)) }
+            // 중요 표시: 위 두 개 (임박한 할 일 다음 자리로 모인다)
+            if index < 2 { item.isImportant = true }
             context.insert(item)
         }
         for (offset, title) in [(40, String(localized: "크래시 로그 확인")), (95, String(localized: "디자인 QA 피드백 정리"))] {

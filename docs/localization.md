@@ -79,6 +79,7 @@
 | 메모를 적어요 (빈 칸 안내) | Write a note |
 | 저장 / 취소 | Save / Cancel |
 | 기한 정하기… / 기한 바꾸기… / 기한 없애기 | Set Due Date… / Change Due Date… / Remove Due Date |
+| 중요 표시 / 중요 표시 빼기 | Mark as Important / Unmark as Important |
 | 정하기 / 오늘 | Set / Today |
 | 오늘 / 내일 / 3일 남음 / 2일 지남 | Today / Tomorrow / 3 days left / 2 days overdue |
 | 이름 바꾸기 | Rename |

@@ -3229,6 +3229,38 @@
         }
       }
     },
+    "중요 표시": {
+      "localizations": {
+        "en": {
+          "stringUnit": {
+            "state": "translated",
+            "value": "Mark as Important"
+          }
+        },
+        "ko": {
+          "stringUnit": {
+            "state": "translated",
+            "value": "중요 표시"
+          }
+        }
+      }
+    },
+    "중요 표시 빼기": {
+      "localizations": {
+        "en": {
+          "stringUnit": {
+            "state": "translated",
+            "value": "Unmark as Important"
+          }
+        },
+        "ko": {
+          "stringUnit": {
+            "state": "translated",
+            "value": "중요 표시 빼기"
+          }
+        }
+      }
+    },
     "지금 끝 시각에 시간을 더해요": {
       "localizations": {
         "en": {

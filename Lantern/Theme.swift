@@ -23,6 +23,8 @@ enum Theme {
     /// 깨어 있음 표시. 밝은 바탕에서는 시스템 주황이 흐려서 글자는 한 단계 진하게
     static let flame = Color(light: Color(red: 0.85, green: 0.43, blue: 0), dark: .orange)
     static let flameText = flame
+    /// 중요한 할 일 줄 왼쪽에 깔아 오른쪽으로 사라지게 하는 빛 (Figma "랜턴 · 중요 표시 시안" 9번, 2026-11-27)
+    static let importantGlow = Color(light: Color(red: 1, green: 0.58, blue: 0).opacity(0.16), dark: Color.orange.opacity(0.2))
     static let flameTextPassive = flame
     static let good = Color(light: Color(red: 0.14, green: 0.54, blue: 0.24), dark: .green)
     static let goodDot = Color.green
