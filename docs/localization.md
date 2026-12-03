@@ -97,6 +97,9 @@
 | 오늘 했어요 (동그라미 도움말) | Done today |
 | 루틴 다 했어요 / 오늘은 루틴이 없어요 / 아직 루틴이 없어요 | All routines done / No routines today / No routines yet |
 | 평소 창에 보이기 / 루틴 설정 열기… (⋯ 메뉴) | Show in Summary Window / Open Routine Settings… |
+| 하루가 바뀌는 시각 / 자정 (설정 루틴 탭) | New day starts at / Midnight |
+| 루틴으로 만들기 (할 일 오른쪽 클릭) | Make Routine |
+| 루틴 3 (기록 창 묶음) | Routines 3 |
 
 ### 업데이트
 

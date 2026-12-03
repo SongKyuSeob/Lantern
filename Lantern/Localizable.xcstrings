@@ -583,6 +583,24 @@
         }
       }
     },
+    "history.section.routines": {
+      "comment": "기록 창 날짜 아래 묶음 제목",
+      "extractionState": "extracted_with_value",
+      "localizations": {
+        "en": {
+          "stringUnit": {
+            "state": "translated",
+            "value": "Routines %lld"
+          }
+        },
+        "ko": {
+          "stringUnit": {
+            "state": "new",
+            "value": "루틴 %lld"
+          }
+        }
+      }
+    },
     "tab.awake": {
       "comment": "펼친 창의 탭 이름",
       "extractionState": "extracted_with_value",
@@ -1437,6 +1455,22 @@
         }
       }
     },
+    "늦게 자는 날이 많다면 새벽으로 옮겨요. 그 시각 전에 한 루틴은 전날 것으로 쳐요.": {
+      "localizations": {
+        "en": {
+          "stringUnit": {
+            "state": "translated",
+            "value": "If you often stay up late, move it into the early morning. Routines done before then count for the previous day."
+          }
+        },
+        "ko": {
+          "stringUnit": {
+            "state": "translated",
+            "value": "늦게 자는 날이 많다면 새벽으로 옮겨요. 그 시각 전에 한 루틴은 전날 것으로 쳐요."
+          }
+        }
+      }
+    },
     "다시 켜기": {
       "localizations": {
         "en": {
@@ -2009,6 +2043,22 @@
           "stringUnit": {
             "state": "translated",
             "value": "루틴 추가"
+          }
+        }
+      }
+    },
+    "루틴으로 만들기": {
+      "localizations": {
+        "en": {
+          "stringUnit": {
+            "state": "translated",
+            "value": "Make Routine"
+          }
+        },
+        "ko": {
+          "stringUnit": {
+            "state": "translated",
+            "value": "루틴으로 만들기"
           }
         }
       }
@@ -3357,6 +3407,22 @@
         }
       }
     },
+    "자정": {
+      "localizations": {
+        "en": {
+          "stringUnit": {
+            "state": "translated",
+            "value": "Midnight"
+          }
+        },
+        "ko": {
+          "stringUnit": {
+            "state": "translated",
+            "value": "자정"
+          }
+        }
+      }
+    },
     "작게": {
       "localizations": {
         "en": {
@@ -4089,6 +4155,22 @@
           "stringUnit": {
             "state": "translated",
             "value": "하루 한 번 새 버전이 있는지 확인해요. 설치는 직접 눌러야 해요."
+          }
+        }
+      }
+    },
+    "하루가 바뀌는 시각": {
+      "localizations": {
+        "en": {
+          "stringUnit": {
+            "state": "translated",
+            "value": "New day starts at"
+          }
+        },
+        "ko": {
+          "stringUnit": {
+            "state": "translated",
+            "value": "하루가 바뀌는 시각"
           }
         }
       }

@@ -347,6 +347,8 @@ private struct TodoRow: View {
                     store.setImportant(item, !item.isImportant)
                 }
             }
+            // 같은 이름의 매일 루틴을 만든다. 할 일은 그대로 둔다 (2026-12-04)
+            Button(String(localized: "루틴으로 만들기")) { store.addRoutine(item.title) }
             Button(String(localized: "이름 바꾸기")) { afterMenuCloses { editingID = item.id } }
             Divider()
             Button(String(localized: "지우기")) { store.hide(item) }

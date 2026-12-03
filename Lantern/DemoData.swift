@@ -58,6 +58,12 @@ enum DemoData {
             if done {
                 context.insert(RoutineCheck(routineID: routine.id, day: calendar.startOfDay(for: now), checkedAt: now.addingTimeInterval(-3600)))
             }
+            // 지난 3주: 매일 루틴을 날마다 조금씩 빼먹으며 했다 (기록 창의 "루틴" 묶음)
+            guard days == .everyday else { continue }
+            for daysAgo in 1...21 where (daysAgo + index) % 3 != 0 {
+                guard let day = calendar.date(byAdding: .day, value: -daysAgo, to: calendar.startOfDay(for: now)) else { continue }
+                context.insert(RoutineCheck(routineID: routine.id, day: day, checkedAt: day.addingTimeInterval(3600 * Double(8 + index * 5))))
+            }
         }
 
         // 지난 기록: 날마다 끝낸 일·깨어 있기를 조금씩 (같은 결과가 나오게 고정된 난수)

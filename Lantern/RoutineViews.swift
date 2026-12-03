@@ -13,8 +13,8 @@ private struct RoutineQueries: DynamicProperty {
     var routines: [Routine]
     @Query var checks: [RoutineCheck]
 
-    func progress(on date: Date) -> RoutineProgress {
-        RoutineProgress(routines: routines, checks: checks, on: date)
+    func progress(on date: Date, startHour: Int) -> RoutineProgress {
+        RoutineProgress(routines: routines, checks: checks, on: date, startHour: startHour)
     }
 }
 
@@ -75,6 +75,7 @@ struct RoutineSection: View {
 
     private var queries = RoutineQueries()
     @AppStorage(PassiveSections.showsRoutinesKey) private var showsInPassive = true
+    @AppStorage(RoutineDay.startHourKey) private var startHour = 0
     @State private var isHoveringHeader = false
     @State private var isAdding = false
     @State private var draft = ""
@@ -85,7 +86,7 @@ struct RoutineSection: View {
     var body: some View {
         // 펼친 창이 자정을 넘겨 열려 있어도 오늘 루틴으로 바뀌게 1분마다 다시 본다
         TimelineView(.everyMinute) { context in
-            content(progress: queries.progress(on: context.date))
+            content(progress: queries.progress(on: context.date, startHour: startHour))
         }
         .onChange(of: isAdding) { syncEditing() }
         .onChange(of: renamingID) { syncEditing() }
@@ -242,11 +243,12 @@ private struct RoutineRow: View {
 
     @State private var draft = ""
     @FocusState private var isFocused: Bool
+    @AppStorage(RoutineDay.startHourKey) private var startHour = 0
 
     var body: some View {
         HStack(spacing: 8.scaled) {
             Button {
-                store.setRoutineChecked(routine, !isDone)
+                store.setRoutineChecked(routine, !isDone, startHour: startHour)
             } label: {
                 RoutineCheckmark(isDone: isDone)
                     .frame(width: 20.scaled, height: TodoTab.rowHeight)
@@ -378,12 +380,13 @@ struct RoutineWeekdayPicker: View {
 struct PassiveRoutineLine: View {
     private var queries = RoutineQueries()
     @AppStorage(PassiveSections.showsRoutinesKey) private var shows = true
+    @AppStorage(RoutineDay.startHourKey) private var startHour = 0
 
     var body: some View {
         if shows, !queries.routines.isEmpty {
             // 평소 창은 오래 떠 있으므로, 날짜가 바뀌면 오늘 루틴으로 다시 정한다
             TimelineView(.everyMinute) { context in
-                line(queries.progress(on: context.date))
+                line(queries.progress(on: context.date, startHour: startHour))
             }
         }
     }
@@ -427,11 +430,12 @@ struct PassiveRoutineLine: View {
 struct CollapsedRoutineCount: View {
     private var queries = RoutineQueries()
     @AppStorage(PassiveSections.showsRoutinesKey) private var shows = true
+    @AppStorage(RoutineDay.startHourKey) private var startHour = 0
 
     var body: some View {
         if shows, !queries.routines.isEmpty {
             TimelineView(.everyMinute) { context in
-                let progress = queries.progress(on: context.date)
+                let progress = queries.progress(on: context.date, startHour: startHour)
                 if !progress.isEmpty {
                     Text(String(localized: "루틴 \(progress.doneCount)/\(progress.total)"))
                         .font(.system(size: 11.5.scaled, weight: .medium))
@@ -454,6 +458,7 @@ struct RoutineSettingsForm: View {
     private var routines: [Routine]
     @State private var selection: UUID?
     @State private var weekdayEditingID: UUID?
+    @AppStorage(RoutineDay.startHourKey) private var startHour = 0
 
     var body: some View {
         VStack(alignment: .leading, spacing: 8) {
@@ -511,9 +516,39 @@ struct RoutineSettingsForm: View {
                 .font(.callout)
                 .foregroundStyle(.secondary)
                 .padding(.leading, 4)
+            dayStartPicker
+                .padding(.top, 12)
         }
         .padding(20)
         .frame(maxHeight: .infinity, alignment: .top)
+    }
+
+    /// 하루가 바뀌는 시각: 자정 ~ 새벽 5시. 루틴에만 쓴다
+    private var dayStartPicker: some View {
+        VStack(alignment: .leading, spacing: 6) {
+            HStack {
+                Text(String(localized: "하루가 바뀌는 시각"))
+                Spacer()
+                Picker("", selection: Binding(
+                    get: { RoutineDay.clampedStartHour(startHour) },
+                    set: { startHour = $0 }
+                )) {
+                    ForEach(RoutineDay.startHourRange, id: \.self) { hour in
+                        Text(hour == 0 ? String(localized: "자정") : History.clock(hour: hour, minute: 0)).tag(hour)
+                    }
+                }
+                .labelsHidden()
+                .fixedSize()
+            }
+            .padding(.horizontal, 12)
+            .padding(.vertical, 8)
+            .background(RoundedRectangle(cornerRadius: 8).fill(.background.secondary))
+            .overlay(RoundedRectangle(cornerRadius: 8).strokeBorder(.separator))
+            Text(String(localized: "늦게 자는 날이 많다면 새벽으로 옮겨요. 그 시각 전에 한 루틴은 전날 것으로 쳐요."))
+                .font(.callout)
+                .foregroundStyle(.secondary)
+                .padding(.leading, 4)
+        }
     }
 
     private func move(from source: IndexSet, to destination: Int) {
