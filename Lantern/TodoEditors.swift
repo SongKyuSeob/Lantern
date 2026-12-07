@@ -1,3 +1,4 @@
+import AppKit
 import LanternKit
 import SwiftUI
 
@@ -140,9 +141,7 @@ struct TodoDueEditor: View {
                     .font(.system(size: 12))
                 Spacer()
                 if hasTime {
-                    DatePicker("", selection: $time, displayedComponents: .hourAndMinute)
-                        .labelsHidden()
-                        .controlSize(.small)
+                    TimeField(time: $time)
                 }
             }
             .frame(height: 22)
@@ -235,5 +234,45 @@ struct TodoDueEditor: View {
 
     private func moveMonth(_ value: Int) {
         if let moved = calendar.date(byAdding: .month, value: value, to: month) { month = moved }
+    }
+}
+
+/// 기한의 시각 칸. SwiftUI `DatePicker`는 macOS 26에서 칸 폭을 글자에 딱 맞게 잡아
+/// 끝 글자가 테두리에 붙으므로, AppKit 칸을 직접 써서 폭에 여유를 더한다
+private struct TimeField: NSViewRepresentable {
+    @Binding var time: Date
+
+    func makeNSView(context: Context) -> PaddedDatePicker {
+        let picker = PaddedDatePicker()
+        picker.datePickerStyle = .textFieldAndStepper
+        picker.datePickerElements = .hourMinute
+        picker.controlSize = .small
+        picker.font = .systemFont(ofSize: NSFont.systemFontSize(for: .small))
+        picker.locale = Localization.locale
+        picker.target = context.coordinator
+        picker.action = #selector(Coordinator.changed(_:))
+        picker.setContentHuggingPriority(.required, for: .horizontal)
+        return picker
+    }
+
+    func updateNSView(_ picker: PaddedDatePicker, context: Context) {
+        context.coordinator.time = $time
+        if picker.dateValue != time { picker.dateValue = time }
+    }
+
+    func makeCoordinator() -> Coordinator { Coordinator(time: $time) }
+
+    final class Coordinator: NSObject {
+        var time: Binding<Date>
+        init(time: Binding<Date>) { self.time = time }
+        @objc func changed(_ sender: NSDatePicker) { time.wrappedValue = sender.dateValue }
+    }
+}
+
+final class PaddedDatePicker: NSDatePicker {
+    override var intrinsicContentSize: NSSize {
+        var size = super.intrinsicContentSize
+        size.width += 8
+        return size
     }
 }
